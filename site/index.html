@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grid Pulse</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Grid Pulse</h1>
+  <p class="subtitle">How green is Germany's electricity right now, and when is the next green window?</p>
+
+  <section class="cards">
+    <div class="card" id="now-card">
+      <h2>Latest measurement</h2>
+      <p class="big" id="now-share"></p>
+      <p id="now-text"></p>
+    </div>
+    <div class="card">
+      <h2>Greenest 3 hours left today</h2>
+      <p class="big" id="green-time"></p>
+      <p id="green-text"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Forecast: renewable share for the rest of today</h2>
+    <canvas id="forecast-chart"></canvas>
+  </section>
+
+  <section>
+    <h2>The past</h2>
+    <p>
+      <button data-days="7" class="active">Last 7 days</button>
+      <button data-days="30">Last 30 days</button>
+    </p>
+    <h3>Renewable share of electricity use (%)</h3>
+    <canvas id="share-chart"></canvas>
+    <h3>Electricity production by source (GW). Click a source to hide it.</h3>
+    <canvas id="sources-chart"></canvas>
+  </section>
+
+  <footer>
+    Data: <a href="https://www.energy-charts.info">Energy-Charts</a> (Fraunhofer ISE), public net electricity production in Germany.
+    Last update: <span id="updated"></span>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
