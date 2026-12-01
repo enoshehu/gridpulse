@@ -1,4 +1,4 @@
-# Grid Pulse
+# GridPulse
 
 How green is Germany's electricity right now, how green was it over the last 7 or 30 days, and when are the greenest hours left today?
 

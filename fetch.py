@@ -1,4 +1,4 @@
-"""Grid Pulse: download German electricity data from Energy-Charts
+"""GridPulse: download German electricity data from Energy-Charts
 and save it as site/data.js for the web page.
 
 Run:  python fetch.py

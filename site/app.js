@@ -1,4 +1,4 @@
-// Grid Pulse page. DATA comes from data.js, which fetch.py writes.
+// GridPulse page. DATA comes from data.js, which fetch.py writes.
 
 const COLORS = {
   Wind: "#4ea8de", Solar: "#f4c430", Biomass: "#6a994e", Hydro: "#1d4e89",
