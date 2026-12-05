@@ -2,6 +2,8 @@
 
 How green is Germany's electricity right now, how green was it over the last 7 or 30 days, and when are the greenest hours left today?
 
+What the project is, who it is for, and where it is going: see [VISION.md](VISION.md).
+
 ## How it works
 
 ```
