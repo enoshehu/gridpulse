@@ -15,32 +15,35 @@
       <p class="logo"><span class="grid">Grid</span><span class="pulse">Pulse</span></p>
       <p class="tagline">Germany's grid has a pulse. GridPulse shows you when it beats green.</p>
     </div>
-    <button id="theme-button" aria-label="Switch theme">Swiss</button>
+    <nav>
+      <a href="about.html">How it works</a>
+      <button id="theme-button" aria-label="Switch theme">Swiss</button>
+    </nav>
   </header>
 
   <main>
     <!-- First screen: now, the last 24 hours, and what's left of today -->
     <section class="first">
       <div class="card ring-card">
-        <p class="label"><span class="dot"></span> <span id="ring-label"></span></p>
+        <p class="label"><span class="dot"></span> <span id="ring-label"></span> <a class="info" href="about.html#now" aria-label="How this works" title="How this works">i</a></p>
         <div id="ring" class="chart"></div>
       </div>
       <div class="card day-card">
-        <p class="label">Last 24 hours, then the forecast for the rest of today. Hover to look back.</p>
+        <p class="label">Last 24 hours, then the forecast for the rest of today. Hover to look back. <a class="info" href="about.html#day" aria-label="How this works" title="How this works">i</a></p>
         <div id="day" class="chart"></div>
       </div>
       <div class="card">
-        <p class="label">Greenest 3 hours left today</p>
+        <p class="label">Greenest 3 hours left today <a class="info" href="about.html#greenest" aria-label="How this works" title="How this works">i</a></p>
         <p class="big green" id="green-time"></p>
         <p class="small" id="green-text"></p>
       </div>
       <div class="card">
-        <p class="label">Compared with the 30-day average</p>
+        <p class="label">Compared with the 30-day average <a class="info" href="about.html#compare" aria-label="How this works" title="How this works">i</a></p>
         <p class="big" id="compare"></p>
         <p class="small" id="compare-text"></p>
       </div>
       <div class="card mix-card">
-        <p class="label" id="mix-label"></p>
+        <p class="label"><span id="mix-label"></span> <a class="info" href="about.html#mix" aria-label="How this works" title="How this works">i</a></p>
         <div id="mix" class="chart"></div>
       </div>
     </section>
@@ -51,29 +54,29 @@
       <p class="small" id="since"></p>
       <div class="two">
         <div class="card">
-          <p class="label">When should I charge? Average renewable share for each hour of the day</p>
+          <p class="label">When should I charge? Average renewable share for each hour of the day <a class="info" href="about.html#clock" aria-label="How this works" title="How this works">i</a></p>
           <div id="clock" class="chart tall"></div>
         </div>
         <div class="card">
-          <p class="label">Every hour of the last 30 days. Hover a cell for its value.</p>
+          <p class="label">Every hour of the last 30 days. Hover a cell for its value. <a class="info" href="about.html#heat" aria-label="How this works" title="How this works">i</a></p>
           <div id="heat" class="chart tall"></div>
         </div>
       </div>
       <div class="tiles">
-        <div class="card"><p class="label">Wind or sun?</p><p class="big" id="wind-sun"></p><p class="small" id="wind-sun-text"></p></div>
-        <div class="card"><p class="label">Weekend vs weekday</p><p class="big" id="weekend"></p><p class="small" id="weekend-text"></p></div>
-        <div class="card"><p class="label">This week vs last week</p><p class="big" id="week"></p><p class="small" id="week-text"></p></div>
-        <div class="card"><p class="label">Hours over 100 %</p><p class="big" id="over-100"></p><p class="small">in the last 30 days: more green power than Germany used, the rest was exported.</p></div>
-        <div class="card"><p class="label">Longest green streak</p><p class="big" id="streak"></p><p class="small">in a row above 50 % renewable, last 30 days.</p></div>
-        <div class="card"><p class="label">Dunkelflaute</p><p class="big" id="dark"></p><p class="small" id="dark-text"></p></div>
-        <div class="card"><p class="label">How good is the forecast?</p><p class="big" id="forecast-error"></p><p class="small" id="forecast-error-text"></p></div>
+        <div class="card"><p class="label">Wind or sun? <a class="info" href="about.html#wind-sun" aria-label="How this works" title="How this works">i</a></p><p class="big" id="wind-sun"></p><p class="small" id="wind-sun-text"></p></div>
+        <div class="card"><p class="label">Weekend vs weekday <a class="info" href="about.html#weekend" aria-label="How this works" title="How this works">i</a></p><p class="big" id="weekend"></p><p class="small" id="weekend-text"></p></div>
+        <div class="card"><p class="label">This week vs last week <a class="info" href="about.html#week" aria-label="How this works" title="How this works">i</a></p><p class="big" id="week"></p><p class="small" id="week-text"></p></div>
+        <div class="card"><p class="label">Hours over 100 % <a class="info" href="about.html#over-100" aria-label="How this works" title="How this works">i</a></p><p class="big" id="over-100"></p><p class="small" id="over-100-text"></p></div>
+        <div class="card"><p class="label">Longest green streak <a class="info" href="about.html#streak" aria-label="How this works" title="How this works">i</a></p><p class="big" id="streak"></p><p class="small">in a row above 50 % renewable, last 30 days.</p></div>
+        <div class="card"><p class="label">Dunkelflaute <a class="info" href="about.html#dark" aria-label="How this works" title="How this works">i</a></p><p class="big" id="dark"></p><p class="small" id="dark-text"></p></div>
+        <div class="card"><p class="label">How good is the forecast? <a class="info" href="about.html#forecast" aria-label="How this works" title="How this works">i</a></p><p class="big" id="forecast-error"></p><p class="small" id="forecast-error-text"></p></div>
       </div>
     </section>
 
     <section>
       <h2>The past 30 days</h2>
       <div class="card">
-        <p class="label">Electricity production by source. Drag the slider to zoom, click a source to hide it.</p>
+        <p class="label">Electricity production by source. Drag the slider to zoom, click a source to hide it. <a class="info" href="about.html#sources" aria-label="How this works" title="How this works">i</a></p>
         <div id="sources" class="chart tall"></div>
       </div>
     </section>
@@ -91,7 +94,7 @@
       It can go above 100 % when Germany produces more green power than it uses and exports the rest.
       Measured data arrives about 1 to 2 hours late. The page updates every hour.
     </p>
-    <p>Last update: <span id="updated"></span></p>
+    <p>Last update: <span id="updated"></span> · <a href="about.html">How GridPulse works</a></p>
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/6.0.0/echarts.min.js"></script>

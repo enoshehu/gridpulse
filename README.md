@@ -2,7 +2,38 @@
 
 > Germany's grid has a pulse. GridPulse shows you when it beats green.
 
-**Live:** https://enoshehu.github.io/gridpulse/
+### [→ Open the live dashboard: enoshehu.github.io/gridpulse](https://enoshehu.github.io/gridpulse/)
+
+[![Update and publish](https://github.com/enoshehu/gridpulse/actions/workflows/update.yml/badge.svg)](https://github.com/enoshehu/gridpulse/actions/workflows/update.yml)
+[![Save history](https://github.com/enoshehu/gridpulse/actions/workflows/history.yml/badge.svg)](https://github.com/enoshehu/gridpulse/actions/workflows/history.yml)
+[![Data: Energy-Charts, CC BY 4.0](https://img.shields.io/badge/data-Energy--Charts%20%C2%B7%20CC%20BY%204.0-00804a)](https://www.energy-charts.info)
+[![Live site](https://img.shields.io/badge/live-GitHub%20Pages-111111)](https://enoshehu.github.io/gridpulse/)
+
+![GridPulse dashboard, dark theme: the ring shows the renewable share, the line shows the last 24 hours and today's forecast, the bar shows where the power came from](docs/dashboard-dark.png)
+
+<table>
+<tr>
+<td width="68%"><img src="docs/analysis-light.png" alt="What the data says, light theme: green clock, 30-day heat map, analysis tiles and the 30-day power mix"></td>
+<td width="32%"><img src="docs/phone-dark.png" alt="GridPulse on a phone"></td>
+</tr>
+<tr>
+<td><sub>"What the data says" in the Swiss (light) theme: every number is calculated with SQL from GridPulse's own archive.</sub></td>
+<td><sub>On a phone</sub></td>
+</tr>
+</table>
+
+**How every number is calculated:** [How GridPulse works](https://enoshehu.github.io/gridpulse/about.html) (also linked from the ⓘ on each widget).
+
+![The "How GridPulse works" page](docs/about-dark.png)
+
+## Features
+
+- **Live renewable share** of Germany's electricity, updated every hour
+- **Linked charts**: hover the 24-hour line and the ring and the energy mix jump to that hour
+- **Greenest 3 hours left today**, from the Energy-Charts forecast, shaded on the chart
+- **What the data says**: a green clock (best hour to charge), a 30-day heat map and seven findings, all answered with SQL
+- **Two themes**: Fintech (dark) and Swiss (light); the choice is remembered
+- **Honest data**: values above 100 % are shown as they are, gaps stay gaps, and bad data is never published
 
 How green is Germany's electricity right now, how green was it over the last 7 or 30 days, and when are the greenest hours left today? Plus small widgets that answer one question each, calculated with SQL from GridPulse's own growing archive.
 
@@ -37,7 +68,8 @@ Two GitHub Actions workflows run it:
 | `fetch.py` | Download, check, archive, write `site/data.js` |
 | `analyze.py` | The widget questions, as SQL queries |
 | `tests.py` | Tests for both |
-| `site/` | The web page: `index.html`, `style.css` (two themes as CSS variables), `app.js` (charts with [Apache ECharts](https://echarts.apache.org)) |
+| `site/` | The website: `index.html` (dashboard), `about.html` (how it works), `style.css` (two themes as CSS variables), `app.js` (charts with [Apache ECharts](https://echarts.apache.org)) |
+| `docs/` | Screenshots for this README |
 | `data/` | The archive: `history.csv`, `forecasts.csv` |
 | `.github/workflows/` | `update.yml` (hourly), `history.yml` (daily) |
 
@@ -70,6 +102,9 @@ python analyze.py
 - Germany is one electricity market, so there is no city or regional view.
 - The archive starts on 4 November 2026; forecasts are archived from 5 December 2026.
 
-## Data source
+## Data source and links
 
-[Energy-Charts](https://www.energy-charts.info) by Fraunhofer ISE, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Data: [Energy-Charts](https://www.energy-charts.info) by [Fraunhofer ISE](https://www.ise.fraunhofer.de/en.html), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). API: [api.energy-charts.info](https://api.energy-charts.info)
+- A second official view of the German grid: [SMARD](https://www.smard.de/en) by the Federal Network Agency
+- Built with [Python](https://www.python.org/) (standard library only), [SQLite](https://www.sqlite.org/), [Apache ECharts](https://echarts.apache.org/), [GitHub Actions](https://docs.github.com/en/actions) and [GitHub Pages](https://pages.github.com/)
+- Scope, milestones and every design decision: [VISION.md](VISION.md)

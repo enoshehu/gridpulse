@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="fintech">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How GridPulse works: the data, the checks, and how every number on the page is calculated.">
+  <title>How GridPulse works</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Same theme as the main page (saved by app.js)
+    try { document.documentElement.dataset.theme = localStorage.getItem("gridpulse-theme") || "fintech"; } catch (e) {}
+  </script>
+</head>
+<body>
+  <header>
+    <p class="logo"><a href="index.html"><span class="grid">Grid</span><span class="pulse">Pulse</span></a></p>
+    <nav><a href="index.html">← Back to the dashboard</a></nav>
+  </header>
+
+  <main class="about">
+    <h1 class="page-title">How GridPulse works</h1>
+    <p>GridPulse shows how much of Germany's electricity comes from renewable sources: right now, over the last 24 hours and 30 days, and what the forecast says for the rest of today. Every number on the dashboard is calculated again every hour from fresh data. Nothing on the page is typed in by hand.</p>
+
+    <h2>The data</h2>
+    <p>All data comes from <a href="https://www.energy-charts.info">Energy-Charts</a> by Fraunhofer ISE, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. GridPulse uses two of its endpoints:</p>
+    <ul>
+      <li><code><a href="https://api.energy-charts.info">public_power</a></code>: electricity production in Germany by source, in 15-minute steps. GridPulse turns this into hourly averages and only keeps complete hours (all four 15-minute values present).</li>
+      <li><code><a href="https://api.energy-charts.info">ren_share_forecast</a></code>: Energy-Charts' forecast of the renewable share for the rest of the current day. GridPulse does not make its own forecast.</li>
+    </ul>
+    <p><strong>Renewable share</strong> means wind, solar, hydro and biomass as a percentage of electricity <em>use</em> (load). It can go above 100 % when Germany produces more green power than it uses and exports the rest.</p>
+
+    <h2>The pipeline</h2>
+<div class="flow" aria-label="Pipeline: Energy-Charts API, fetch.py, checks, archive, SQL analysis, website">
+      <div><b>Energy-Charts API</b><span>Fraunhofer ISE</span></div>
+      <div><b>fetch.py</b><span>every hour</span></div>
+      <div><b>4 checks</b><span>stop if wrong</span></div>
+      <div><b>Archive</b><span>history.csv · forecasts.csv</span></div>
+      <div><b>analyze.py</b><span>SQLite, one query per widget</span></div>
+      <div class="end"><b>This website</b><span>GitHub Pages</span></div>
+    </div>
+    <ol>
+      <li><strong>Fetch</strong>: every hour a <a href="https://docs.github.com/en/actions">GitHub Action</a> runs <code>fetch.py</code>, which downloads the last 30 days and today's forecast.</li>
+      <li><strong>Check</strong>: the data must pass four checks: at most 6 missing hours, newest data at most 6 hours old, renewable share between 0 and 150 %, no negative production. If one check fails, the run stops and the old page stays online. Wrong data is never published.</li>
+      <li><strong>Archive</strong>: new measured hours are added to <code>data/history.csv</code>. Forecasts are saved only for hours that have not started yet, so forecast accuracy can be measured honestly later. Old rows are never changed. The archive grows every day, so the analysis gets better over time.</li>
+      <li><strong>Analyse</strong>: <code>analyze.py</code> loads the archive into an <a href="https://www.sqlite.org/">SQLite</a> database (built into Python) and answers each question below with an SQL query.</li>
+      <li><strong>Publish</strong>: everything is saved to one small file, and <a href="https://pages.github.com/">GitHub Pages</a> serves the website. Charts are drawn with <a href="https://echarts.apache.org/">Apache ECharts</a>.</li>
+    </ol>
+    <p>All times on the page are German local time (Europe/Berlin). Measured data usually arrives 1 to 2 hours late, so the "latest measurement" is not the current minute.</p>
+
+    <h2>Every widget, explained</h2>
+
+    <h3 id="now">The ring: latest measurement</h3>
+    <p>The renewable share of the newest complete hour. The ring fills to that percentage (full at 100 %). When you hover the 24-hour line, the ring shows the hour under your cursor instead.</p>
+
+    <h3 id="day">The 24-hour line</h3>
+    <p>The solid line is the measured renewable share for the last 24 complete hours. The dashed line after it is the Energy-Charts forecast for the rest of today. A gap between them means the forecast does not cover those hours yet. The dashed horizontal line is the 30-day average.</p>
+
+    <h3 id="greenest">Greenest 3 hours left today</h3>
+    <p>From the forecast hours that have not ended yet, GridPulse slides a 3-hour window and picks the one with the highest average renewable share. It is the best time today to run a dishwasher, washing machine or EV charger. It is shaded on the 24-hour line.</p>
+
+    <h3 id="compare">Compared with the 30-day average</h3>
+    <p>The latest renewable share minus the average share over the last 30 days, in percentage points. Positive means greener than usual.</p>
+
+    <h3 id="mix">Where the power came from</h3>
+    <p>Average production per source over the last 24 hours, in gigawatts (GW), as one bar split by source. Hover the 24-hour line to see the mix of a single hour. Colours always mean the same thing in both themes:</p>
+    <ul class="swatches">
+      <li><i style="background:var(--solar)"></i>Solar</li><li><i style="background:var(--hydro)"></i>Hydro</li>
+      <li><i style="background:var(--wind)"></i>Wind</li><li><i style="background:var(--biomass)"></i>Biomass</li>
+      <li><i style="background:var(--gas)"></i>Gas</li><li><i style="background:var(--other)"></i>Other</li>
+      <li><i style="background:var(--coal)"></i>Coal</li>
+    </ul>
+    <p class="small">Green sources first, fossil last. "Other" is oil, waste, geothermal and the rest.</p>
+
+    <h3 id="clock">When should I charge? (the green clock)</h3>
+    <p>The average renewable share for each hour of the day, over the whole archive. The brightest bar is the hour that is greenest on average.</p>
+    <pre>SELECT hour, ROUND(AVG(share), 1) FROM hours GROUP BY hour ORDER BY hour</pre>
+
+    <h3 id="heat">The 30-day heat map</h3>
+    <p>One cell per hour: days run down, hours of the day run across. Brighter green means a higher renewable share. Windy days show as bright stripes across the whole row; sunny middays as a bright column around 12:00.</p>
+
+    <h3 id="wind-sun">Wind or sun?</h3>
+    <p>Total energy from wind and from solar in the last 30 days. Each hourly value is in GW, so adding them up gives gigawatt-hours (GWh).</p>
+    <pre>SELECT ROUND(SUM(wind)), ROUND(SUM(solar)) FROM hours WHERE time_utc > :thirty_days_ago</pre>
+
+    <h3 id="weekend">Weekend vs weekday</h3>
+    <p>The average renewable share on Saturdays and Sundays minus the average on Monday to Friday, over the whole archive. Weekends are often greener because less electricity is used, so the same wind and sun cover a bigger share.</p>
+
+    <h3 id="week">This week vs last week</h3>
+    <p>The average share over the last 7 days compared with the 7 days before. A quick sign of whether the weather is turning greener or greyer.</p>
+
+    <h3 id="over-100">Hours over 100 %</h3>
+    <p>How many hours in the last 30 days had a renewable share above 100 %: Germany produced more green electricity than it used and exported the rest. These values are real and are shown as they are, not cut off at 100.</p>
+
+    <h3 id="streak">Longest green streak</h3>
+    <p>The longest run of hours in a row with more than 50 % renewable share in the last 30 days.</p>
+
+    <h3 id="dark">Dunkelflaute</h3>
+    <p>German for "dark doldrums" (<a href="https://en.wikipedia.org/wiki/Dunkelflaute">Wikipedia</a>): hours with almost no wind and sun. GridPulse counts the hours in the last 30 days where wind and solar together made less than 10 % of all production, and shows how much coal and gas ran on average to fill the gap.</p>
+    <pre>SELECT COUNT(*), AVG(coal), AVG(gas) FROM hours
+WHERE time_utc > :thirty_days_ago
+  AND (wind + solar) < 0.10 * (wind + solar + biomass + hydro + coal + gas + other)</pre>
+
+    <h3 id="forecast">How good is the forecast?</h3>
+    <p>For every hour that has both a saved forecast and a measurement, GridPulse takes the difference between them, averages it per day, and then over all days. The forecast archive started on 5 December 2026, so this number becomes more meaningful every day.</p>
+
+    <h3 id="sources">The past 30 days</h3>
+    <p>Production by source, stacked, for every hour of the last 30 days. The top edge is total production. Drag the slider to zoom in, and click a source in the legend to hide it.</p>
+
+    <h2>Limits</h2>
+    <ul>
+      <li>Germany is one electricity market, so there is no city or regional view.</li>
+      <li>The forecast covers only the rest of the current day.</li>
+      <li>The archive starts on 4 November 2026; averages over "the whole archive" get more reliable as it grows.</li>
+    </ul>
+
+    <h2>Sources and further reading</h2>
+    <ul>
+      <li><a href="https://www.energy-charts.info">Energy-Charts</a>: the data behind every number here, by <a href="https://www.ise.fraunhofer.de/en.html">Fraunhofer ISE</a></li>
+      <li><a href="https://api.energy-charts.info">Energy-Charts API documentation</a>: the endpoints GridPulse calls</li>
+      <li><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: the licence the data is published under</li>
+      <li><a href="https://www.smard.de/en">SMARD</a>: the German Federal Network Agency's electricity market data, a second official view of the same grid</li>
+      <li><a href="https://en.wikipedia.org/wiki/Dunkelflaute">Dunkelflaute</a>: why windless, dark winter days matter for a renewable grid</li>
+      <li><a href="https://echarts.apache.org/">Apache ECharts</a>, <a href="https://www.sqlite.org/">SQLite</a>, <a href="https://docs.github.com/en/actions">GitHub Actions</a>, <a href="https://pages.github.com/">GitHub Pages</a>: the tools it is built with</li>
+      <li><a href="https://github.com/enoshehu/gridpulse">github.com/enoshehu/gridpulse</a>: all of the code, the archive and the decision log</li>
+    </ul>
+  </main>
+
+  <footer>
+    <p><strong>Data source:</strong> <a href="https://www.energy-charts.info">Energy-Charts</a> by Fraunhofer ISE, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+  </footer>
+</body>
+</html>

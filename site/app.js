@@ -58,7 +58,7 @@ function axis() {
 
 function newChart(id, option) {
   const chart = echarts.init(document.getElementById(id));
-  chart.setOption({ ...look(), ...option });
+  chart.setOption({ ...look(), ...option, tooltip: { ...look().tooltip, ...option.tooltip } });
   charts.push(chart);
   return chart;
 }
@@ -147,7 +147,7 @@ function drawFirstScreen() {
 
   const dayChart = newChart("day", {
     grid: { left: 40, right: 12, top: 16, bottom: 24 },
-    tooltip: { trigger: "axis", valueFormatter: v => v + " %" },
+    tooltip: { trigger: "axis", valueFormatter: v => (v === null || v === undefined) ? "no data" : v + " %" },
     xAxis: { type: "category", boundaryGap: false, data: times.map(hour), ...axis(), splitLine: { show: false } },
     yAxis: { type: "value", min: 0, max: v => Math.max(100, Math.ceil(v.max / 10) * 10), ...axis(),
              axisLabel: { ...axis().axisLabel, formatter: "{value}%" } },
@@ -231,8 +231,10 @@ function drawAnalysis() {
 
   if (a.weekend !== null && a.weekday !== null) {
     setText("weekend", points(a.weekend - a.weekday));
-    setText("weekend-text", "Weekends " + a.weekend + " %, weekdays " + a.weekday +
-            " %. Fewer factories run, so the same green power covers more of the use.");
+    setText("weekend-text", "Weekends " + a.weekend + " %, weekdays " + a.weekday + " %. " +
+            (a.weekend >= a.weekday
+              ? "Fewer factories run, so the same green power covers more of the use."
+              : "Right now the weather matters more than the day of the week."));
   }
   if (a.this_week !== null && a.last_week !== null) {
     setText("week", points(a.this_week - a.last_week));
@@ -240,6 +242,9 @@ function drawAnalysis() {
   }
 
   setText("over-100", a.over_100_hours + " hours");
+  setText("over-100-text", a.over_100_hours > 0
+    ? "in the last 30 days with more green power than Germany used. The rest was exported."
+    : "No hour in the last 30 days had more green power than Germany used.");
   setText("streak", a.longest_green_streak + " hours");
 
   setText("dark", a.dunkelflaute.hours + " hours");

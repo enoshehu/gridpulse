@@ -121,3 +121,6 @@ The goal is more *depth*, not more features. Each idea builds on what exists.
 | 2026-12-05 | Two themes only: Fintech (dark, default) and Swiss (light) | Every extra theme is more to test; colours live only in CSS variables |
 | 2026-12-05 | No 3D charts, no layout switcher | 3D makes values harder to read; a layout switcher adds code without new information |
 | 2026-12-05 | Energy-source colours stay the same meaning in both themes | Coal is always red, wind always blue; checked for contrast on both backgrounds |
+| 2026-12-05 | One "How it works" page (about.html), linked from an ⓘ on every widget | One place to maintain; each ⓘ jumps straight to its own section |
+| 2026-12-05 | Logo on the dark theme: thin white outline around "Grid", no plate | Keeps black "Grid" readable without changing the logo |
+| 2026-12-05 | Widget texts change with the result (e.g. weekend greener or not) | Every answer must stay true as the data changes |
