@@ -136,6 +136,6 @@ The goal is more *depth*, not more features. Each idea builds on what exists.
 | 2026-12-05 | Donut: big emoji inside slices of 6 % or more, outside on a short line below 6 % | Small slices are too thin to hold a symbol without spilling over |
 | 2026-12-05 | 3D feel on cards, not charts: shadow depth, lift and glow on hover; small stat tiles also lean towards the cursor | Chart cards never tilt, so chart hover stays exact. Only with a mouse, off with reduced motion. Swiss gets a flat offset shadow instead of a glow |
 | 2026-12-05 | Background turns greener with the renewable share of the hour shown (default: now) | The page itself shows the answer. Kept faint so text contrast does not change |
-| 2026-12-05 | Logo mark "GP" (black G, green P on a white tile), wordmark bigger; also the browser tab icon | Owner's decision. The wordmark itself stays one word, black "Grid", green "Pulse" |
+| 2026-12-05 | Wordmark bigger; "GP" mark (black G, green P, set tight, on a white tile) only as the browser tab icon | Owner's decision. The page header shows only the wordmark: one word, black "Grid", green "Pulse" |
 | 2026-12-05 | Everything stays inside its card: tooltips confined to their chart, big numbers sized to the card, charts redraw when their card changes size | A chart or tooltip spilling out of its box looks broken |
 
