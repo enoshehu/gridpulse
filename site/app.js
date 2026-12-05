@@ -48,7 +48,7 @@ new Chart(document.getElementById("forecast-chart"), {
     datasets: [{ label: "Forecast renewable share (%)", data: DATA.forecast.share,
                  borderColor: "#2a9d8f", backgroundColor: "#2a9d8f33", fill: true }],
   },
-  options: { scales: { y: { min: 0, max: 100 } } },
+  options: { scales: { y: { min: 0, suggestedMax: 100 } } },
 });
 
 // --- History charts (redrawn when a button is clicked) ---
@@ -68,7 +68,7 @@ function drawHistory(days) {
       datasets: [{ label: "Renewable share (%)", data: DATA.history.share.slice(-count),
                    borderColor: "#2a9d8f", pointRadius: 0 }],
     },
-    options: { scales: { y: { min: 0, max: 100 } } },
+    options: { scales: { y: { min: 0, suggestedMax: 100 } } },
   });
 
   sourcesChart = new Chart(document.getElementById("sources-chart"), {

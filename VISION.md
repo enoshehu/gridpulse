@@ -1,7 +1,6 @@
 # GridPulse: what it is and what it will be
 
 > **Germany's grid has a pulse. GridPulse shows you when it beats green.**
-> (Proposed tagline, not yet chosen. The other candidates are at the bottom.)
 
 ## The question it answers
 
@@ -50,8 +49,8 @@ Why not let the browser call the API directly? The API only allows browser reque
 | # | Milestone | Done when | Status |
 |---|---|---|---|
 | 1 | Working page | Live data, 7/30-day charts, forecast, greenest 3 hours, tests pass | ✅ Done (2026-11-30) |
-| 2 | Repo + live site | Code is on GitHub in its own repo, site is live on GitHub Pages | ⏳ Waiting for the repo |
-| 3 | Reliable data | Checks for gaps, values outside 0–100 %, negative production and stale data. A failed check fails the workflow. History is appended to `data/history.csv` once a day (one commit per day, not 24). | To do |
+| 2 | Repo + live site | Code is on GitHub in its own repo, site is live on GitHub Pages | ⏳ Repo done (2026-12-05), Pages not switched on yet |
+| 3 | Reliable data | Checks for missing hours, impossible values, negative production and stale data. A failed check fails the workflow. History is appended to `data/history.csv` once a day (one commit per day, not 24). | ✅ Done (2026-12-05) |
 | 4 | Findings | `analyze.py` answers the 3 questions below from my own history. The numbers appear on the page and in the README. | To do |
 | 5 | Design pass | I restyle the page myself and write "What I learned" in my own words | To do |
 
@@ -73,11 +72,9 @@ Why not let the browser call the API directly? The API only allows browser reque
 | 2026-11-30 | Portfolio covers data engineering, analysis and frontend | Each part kept small but real |
 | 2026-12-01 | Name: GridPulse, one word | Owner's decision |
 | 2026-12-05 | Own repo, separate from SIGNAL-OPS | Signal Ops stays visible as earlier, finished work |
+| 2026-12-05 | Tagline: "Germany's grid has a pulse. GridPulse shows you when it beats green." | Owner liked it best |
+| 2026-12-05 | Renewable share may go up to 150 %, not 100 % | Real data reached 102.4 %: on very green hours Germany exports the extra |
 
 ## Still open
 
-- **Tagline.** Other candidates:
-  - "Wind, sun or coal? See where Germany's power is coming from right now, how green the last month really was, and when the next green hour hits."
-  - "Every hour, Germany's electricity gets a little greener or a little dirtier. GridPulse catches it live, remembers the past month, and tells you when to plug in."
-  - "Don't guess when your power is clean. Watch it happen."
-- **Repo name:** `gridpulse` (proposed; lowercase to match the kebab-case cleanup of my other repos).
+- The 3 analyst questions (milestone 4): confirm or replace them.
