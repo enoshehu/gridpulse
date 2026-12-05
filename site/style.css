@@ -1,80 +1,174 @@
+/* GridPulse styles.
+   Two themes. Each theme only sets the variables below; the rest of the
+   file (and the charts in app.js) only uses the variables. */
+
+[data-theme="fintech"] {
+  --bg: #0b0f14;
+  --surface: #121821;
+  --text: #e6edf3;
+  --muted: #97a3b1;
+  --border: #243040;
+  --green: #22c55e;     /* renewable share */
+  --track: #1b2a22;     /* empty part of the ring */
+  --radius: 8px;
+  /* energy sources, checked for contrast on this background */
+  --solar: #d28e05; --hydro: #00a888; --wind: #338ced; --biomass: #0aac23;
+  --gas: #e24d8b; --other: #9887ef; --coal: #eb6263;
+}
+
+[data-theme="swiss"] {
+  --bg: #ffffff;
+  --surface: #f4f4f4;
+  --text: #111111;
+  --muted: #555555;
+  --border: #d0d0d0;
+  --green: #00804a;
+  --track: #dcebe3;
+  --radius: 0;
+  --solar: #f2a600; --hydro: #00b894; --wind: #257de0; --biomass: #008a17;
+  --gas: #ee7fac; --other: #6a4ce2; --coal: #ec4647;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+
 body {
-  font-family: system-ui, sans-serif;
-  max-width: 1100px;
   margin: 0 auto;
-  padding: 16px;
-  color: #222;
-  background: #fafafa;
+  max-width: 1240px;
+  padding: 24px max(4vw, 16px);
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 Inter, system-ui, sans-serif;
 }
 
-h1 { margin-bottom: 0; }
-.tagline { font-size: 1.2rem; margin: 4px 0; }
-.subtitle { color: #666; margin-top: 0; }
-
-/* Main view: number on the left, 24-hour chart on the right */
-.hero {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.hero-number, .hero-chart, .widget {
-  background: white;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 16px;
-}
-
-.big { font-size: 3rem; font-weight: bold; margin: 8px 0; color: #2a9d8f; }
-.small { color: #666; font-size: 0.9rem; }
-
-/* Pulsing dot = "this is live data" */
-.live { color: #666; margin: 0; }
-.dot {
+/* The logo never changes: black "Grid", green "Pulse", Inter Tight.
+   The white plate keeps it readable on the dark theme. */
+.logo {
   display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #2a9d8f;
-  animation: pulse 1.5s infinite;
+  margin: 0;
+  padding: 4px 10px;
+  background: #ffffff;
+  border-radius: 6px;
+  font: 700 28px/1.1 "Inter Tight", Inter, sans-serif;
+  letter-spacing: -0.02em;
 }
+.logo .grid { color: #111111; }
+.logo .pulse { color: #00804a; }
 
-@keyframes pulse {
-  0%   { box-shadow: 0 0 0 0 #2a9d8f88; }
-  100% { box-shadow: 0 0 0 10px #2a9d8f00; }
-}
-
-.widgets {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
   gap: 16px;
-  margin-bottom: 32px;
+  margin-bottom: 20px;
 }
-
-.widget h2, .hero-chart h2 { font-size: 1.1rem; margin-top: 0; }
-
-section { margin-bottom: 32px; }
+.tagline { color: var(--muted); margin: 8px 0 0; }
 
 button {
-  padding: 6px 12px;
-  border: 1px solid #2a9d8f;
-  background: white;
-  border-radius: 4px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 16px;
   cursor: pointer;
 }
+button:hover { border-color: var(--green); }
 
-button.active { background: #2a9d8f; color: white; }
-
-footer {
-  color: #555;
-  font-size: 0.9rem;
-  border-top: 1px solid #ddd;
-  padding-top: 8px;
+h2 {
+  font: 700 26px/1.1 "Inter Tight", Inter, sans-serif;
+  letter-spacing: -0.02em;
+  margin: 48px 0 4px;
 }
 
-/* Phones: everything in one column */
-@media (max-width: 700px) {
-  .hero { grid-template-columns: 1fr; }
-  .big { font-size: 2.5rem; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.label { color: var(--muted); font-size: 14px; margin: 0; }
+.small { color: var(--muted); font-size: 14px; margin: 0; }
+.big {
+  font: 700 clamp(26px, 3vw, 34px)/1.1 "JetBrains Mono", monospace;
+  margin: 8px 0 6px;
+}
+.green { color: var(--green); }
+
+.chart { width: 100%; flex: 1; }
+.tall { min-height: 340px; }
+
+/* First screen: ring on the left, 24 hours on the right, mix bar underneath */
+.first {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    "ring day day"
+    "ring green compare"
+    "mix mix mix";
+}
+.ring-card { grid-area: ring; }
+.day-card { grid-area: day; }
+.mix-card { grid-area: mix; }
+.first .card:nth-child(3) { grid-area: green; }
+.first .card:nth-child(4) { grid-area: compare; }
+#ring { min-height: 280px; }
+#day { min-height: 230px; }
+#mix { flex: none; height: 84px; }
+
+/* Pulsing dot = "this is live data" */
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse 1.6s infinite;
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 var(--green); }
+  100% { box-shadow: 0 0 0 8px transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+
+.two {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 16px;
+}
+.tiles {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 12px;
+}
+.tiles .card:last-child { grid-column: span 2; }  /* 7 tiles, no empty hole */
+
+@media (max-width: 1000px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+footer {
+  color: var(--muted);
+  font-size: 14px;
+  border-top: 1px solid var(--border);
+  margin-top: 48px;
+  padding-top: 8px;
+}
+footer a { color: var(--text); }
+
+/* Phones: one column */
+@media (max-width: 760px) {
+  .first {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "ring" "day" "green" "compare" "mix";
+  }
+  .two, .tiles { grid-template-columns: minmax(0, 1fr); }
+  .tiles .card:last-child { grid-column: auto; }
+  header { flex-direction: column; }
 }

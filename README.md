@@ -37,7 +37,7 @@ Two GitHub Actions workflows run it:
 | `fetch.py` | Download, check, archive, write `site/data.js` |
 | `analyze.py` | The widget questions, as SQL queries |
 | `tests.py` | Tests for both |
-| `site/` | The web page: `index.html`, `style.css`, `app.js` |
+| `site/` | The web page: `index.html`, `style.css` (two themes as CSS variables), `app.js` (charts with [Apache ECharts](https://echarts.apache.org)) |
 | `data/` | The archive: `history.csv`, `forecasts.csv` |
 | `.github/workflows/` | `update.yml` (hourly), `history.yml` (daily) |
 
@@ -49,7 +49,7 @@ Needs Python 3.9+. Nothing to install.
 python fetch.py
 ```
 
-Then open `site/index.html` in your browser (a double-click works).
+Then open `site/index.html` in your browser (a double-click works). The button at the top switches between the Fintech (dark) and Swiss (light) theme.
 
 Run the tests:
 

@@ -1,125 +1,100 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="fintech">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Watch Germany's power turn green, hour by hour.">
   <title>GridPulse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
-    <h1>GridPulse</h1>
-    <p class="tagline">Germany's grid has a pulse. GridPulse shows you when it beats green.</p>
-    <p class="subtitle">Watch Germany's power turn green, hour by hour.</p>
+    <div>
+      <p class="logo"><span class="grid">Grid</span><span class="pulse">Pulse</span></p>
+      <p class="tagline">Germany's grid has a pulse. GridPulse shows you when it beats green.</p>
+    </div>
+    <button id="theme-button" aria-label="Switch theme">Swiss</button>
   </header>
 
-  <!-- Main view: the last 24 hours -->
-  <section class="hero">
-    <div class="hero-number">
-      <p class="live"><span class="dot"></span> Latest measurement, <span id="now-time"></span></p>
-      <p class="big" id="now-share"></p>
-      <p>of Germany's electricity use came from renewables</p>
-      <p class="small" id="now-compare"></p>
-    </div>
-    <div class="hero-chart">
-      <h2>Renewable share, last 24 hours</h2>
-      <canvas id="day-chart"></canvas>
-    </div>
-  </section>
+  <main>
+    <!-- First screen: now, the last 24 hours, and what's left of today -->
+    <section class="first">
+      <div class="card ring-card">
+        <p class="label"><span class="dot"></span> <span id="ring-label"></span></p>
+        <div id="ring" class="chart"></div>
+      </div>
+      <div class="card day-card">
+        <p class="label">Last 24 hours, then the forecast for the rest of today. Hover to look back.</p>
+        <div id="day" class="chart"></div>
+      </div>
+      <div class="card">
+        <p class="label">Greenest 3 hours left today</p>
+        <p class="big green" id="green-time"></p>
+        <p class="small" id="green-text"></p>
+      </div>
+      <div class="card">
+        <p class="label">Compared with the 30-day average</p>
+        <p class="big" id="compare"></p>
+        <p class="small" id="compare-text"></p>
+      </div>
+      <div class="card mix-card">
+        <p class="label" id="mix-label"></p>
+        <div id="mix" class="chart"></div>
+      </div>
+    </section>
 
-  <!-- Widgets: one question each -->
-  <section class="widgets">
-    <div class="widget">
-      <h2>Greenest 3 hours left today</h2>
-      <p class="big" id="green-time"></p>
-      <p class="small" id="green-text"></p>
-      <canvas id="forecast-chart"></canvas>
-    </div>
-    <div class="widget">
-      <h2>Where the power came from, last 24 hours</h2>
-      <canvas id="mix-chart"></canvas>
-    </div>
-  </section>
+    <!-- Analyst widgets: answered with SQL from the GridPulse archive -->
+    <section>
+      <h2>What the data says</h2>
+      <p class="small" id="since"></p>
+      <div class="two">
+        <div class="card">
+          <p class="label">When should I charge? Average renewable share for each hour of the day</p>
+          <div id="clock" class="chart tall"></div>
+        </div>
+        <div class="card">
+          <p class="label">Every hour of the last 30 days. Hover a cell for its value.</p>
+          <div id="heat" class="chart tall"></div>
+        </div>
+      </div>
+      <div class="tiles">
+        <div class="card"><p class="label">Wind or sun?</p><p class="big" id="wind-sun"></p><p class="small" id="wind-sun-text"></p></div>
+        <div class="card"><p class="label">Weekend vs weekday</p><p class="big" id="weekend"></p><p class="small" id="weekend-text"></p></div>
+        <div class="card"><p class="label">This week vs last week</p><p class="big" id="week"></p><p class="small" id="week-text"></p></div>
+        <div class="card"><p class="label">Hours over 100 %</p><p class="big" id="over-100"></p><p class="small">in the last 30 days: more green power than Germany used, the rest was exported.</p></div>
+        <div class="card"><p class="label">Longest green streak</p><p class="big" id="streak"></p><p class="small">in a row above 50 % renewable, last 30 days.</p></div>
+        <div class="card"><p class="label">Dunkelflaute</p><p class="big" id="dark"></p><p class="small" id="dark-text"></p></div>
+        <div class="card"><p class="label">How good is the forecast?</p><p class="big" id="forecast-error"></p><p class="small" id="forecast-error-text"></p></div>
+      </div>
+    </section>
 
-  <!-- Analyst widgets: answered with SQL from the GridPulse archive -->
-  <section>
-    <h2>What the data says</h2>
-    <p class="small" id="since"></p>
-    <div class="widgets">
-      <div class="widget">
-        <h2>When should I charge?</h2>
-        <p class="big" id="best-hour"></p>
-        <p class="small" id="best-hour-text"></p>
-        <canvas id="hour-chart"></canvas>
+    <section>
+      <h2>The past 30 days</h2>
+      <div class="card">
+        <p class="label">Electricity production by source. Drag the slider to zoom, click a source to hide it.</p>
+        <div id="sources" class="chart tall"></div>
       </div>
-      <div class="widget">
-        <h2>Wind or sun?</h2>
-        <p class="big" id="wind-sun"></p>
-        <p class="small" id="wind-sun-text"></p>
-      </div>
-      <div class="widget">
-        <h2>Weekend vs weekday</h2>
-        <p class="big" id="weekend"></p>
-        <p class="small" id="weekend-text"></p>
-      </div>
-      <div class="widget">
-        <h2>This week vs last week</h2>
-        <p class="big" id="week"></p>
-        <p class="small" id="week-text"></p>
-      </div>
-      <div class="widget">
-        <h2>Over 100 %</h2>
-        <p class="big" id="over-100"></p>
-        <p class="small">in the last 30 days, Germany made more green power than it used and exported the rest.</p>
-      </div>
-      <div class="widget">
-        <h2>Green streak</h2>
-        <p class="big" id="streak"></p>
-        <p class="small">Longest run of hours above 50 % renewable in the last 30 days.</p>
-      </div>
-      <div class="widget">
-        <h2>Dunkelflaute watch</h2>
-        <p class="big" id="dark"></p>
-        <p class="small" id="dark-text"></p>
-      </div>
-      <div class="widget">
-        <h2>How good is the forecast?</h2>
-        <p class="big" id="forecast-error"></p>
-        <p class="small" id="forecast-error-text"></p>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <h2>The past</h2>
-    <p>
-      <button data-days="7" class="active">Last 7 days</button>
-      <button data-days="30">Last 30 days</button>
-    </p>
-    <h3>Renewable share (%)</h3>
-    <canvas id="share-chart"></canvas>
-    <h3>Electricity production by source (GW). Click a source to hide it.</h3>
-    <canvas id="sources-chart"></canvas>
-  </section>
+    </section>
+  </main>
 
   <footer>
     <p>
       <strong>Data source:</strong> <a href="https://www.energy-charts.info">Energy-Charts</a> by Fraunhofer ISE
       (public net electricity production in Germany), licensed
       <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
-      Forecast also by Energy-Charts. GridPulse does not make its own forecast.
+      The forecast is also by Energy-Charts. GridPulse does not make its own.
     </p>
     <p>
       "Renewable share" = wind, solar, hydro and biomass as a % of electricity use (load).
       It can go above 100 % when Germany produces more green power than it uses and exports the rest.
       Measured data arrives about 1 to 2 hours late. The page updates every hour.
-      "What the data says" is calculated from GridPulse's own archive of hourly data, which grows every day.
     </p>
     <p>Last update: <span id="updated"></span></p>
   </footer>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/6.0.0/echarts.min.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>

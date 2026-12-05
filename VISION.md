@@ -35,7 +35,7 @@ Build order: engineering first, then analysis, then frontend. Charts built on un
 |---|---|---|
 | Data engineering | I can fetch, check and keep data reliably | Hourly GitHub Action, data checks that fail loudly, my own stored history |
 | Data analysis | I can turn data into findings with numbers | Widgets answering one question each, computed with SQL (SQLite) from my own history |
-| Frontend | I can present data clearly | One page, plain HTML/CSS/JS + Chart.js, works on a phone |
+| Frontend | I can present data clearly | One page, plain HTML/CSS/JS + Apache ECharts, two themes, works on a phone |
 
 ## What it is NOT (scope limits)
 
@@ -66,7 +66,8 @@ Why not let the browser call the API directly? The API only allows browser reque
 | 2 | Repo + live site | Code is on GitHub in its own repo, site is live on GitHub Pages | ✅ Done (2026-12-05) |
 | 3 | Reliable data | Checks for missing hours, impossible values, negative production and stale data. A failed check fails the workflow. History is appended to `data/history.csv` once a day (one commit per day, not 24). | ✅ Done (2026-12-05) |
 | 4 | Analyst widgets | `analyze.py` loads the archive into SQLite (built into Python), answers the widget questions with SQL queries, and writes the answers for the page | ✅ Done (2026-12-05) |
-| 5 | Design pass | I restyle the page myself and write "What I learned" in my own words | To do |
+| 5 | Design pass | Fixed logo, two themes (Fintech dark, Swiss light), linked charts: hovering the 24-hour line moves the ring and the mix bar | ✅ Done (2026-12-05) |
+| 6 | What I learned | I write the findings and lessons in my own words | To do |
 
 ### Analyst widgets (one widget = one question)
 
@@ -95,7 +96,7 @@ All 8 are built. Number 7 shows "Collecting" until enough forecasts are archived
 | 2026-12-05 | Own repo, separate from SIGNAL-OPS | Signal Ops stays visible as earlier, finished work |
 | 2026-12-05 | Tagline: "Germany's grid has a pulse. GridPulse shows you when it beats green." | Owner liked it best |
 | 2026-12-05 | Renewable share may go up to 150 %, not 100 % | Real data reached 102.4 %: on very green hours Germany exports the extra |
-| 2026-12-05 | Show values above 100 % as they are, with a dashed 100 % line | They are real. Cutting or averaging them would make the data wrong |
+| 2026-12-05 | Show values above 100 % as they are; the axis grows past 100 when needed | They are real. Cutting or averaging them would make the data wrong |
 | 2026-12-05 | Main view = last 24 hours, then widgets | One clear answer before scrolling |
 | 2026-12-05 | No city view, no custom widgets for now | No real city-level data exists; custom widgets add accounts and complexity |
 | 2026-12-05 | SQL (SQLite) for the analysis, CSV stays the archive | Shows SQL skills; a CSV is readable on GitHub and easy to diff |
@@ -115,3 +116,8 @@ The goal is more *depth*, not more features. Each idea builds on what exists.
 4. **Monthly report.** `analyze.py` writes a short Markdown report per month into `reports/`. A history of findings that builds itself.
 5. **Seasons.** Once the archive covers winter and summer: when does solar overtake wind?
 6. **Germany vs a neighbour** (for example France, mostly nuclear). Same API, one extra parameter. Only after 1 to 5.
+| 2026-12-05 | Apache ECharts instead of Chart.js | Linked hover between charts, heat map and dial built in; still one file from a CDN, no build step |
+| 2026-12-05 | Logo never changes: black "Grid", green "Pulse" (#00804a), Inter Tight | One identity across themes; a white plate keeps it readable on the dark theme |
+| 2026-12-05 | Two themes only: Fintech (dark, default) and Swiss (light) | Every extra theme is more to test; colours live only in CSS variables |
+| 2026-12-05 | No 3D charts, no layout switcher | 3D makes values harder to read; a layout switcher adds code without new information |
+| 2026-12-05 | Energy-source colours stay the same meaning in both themes | Coal is always red, wind always blue; checked for contrast on both backgrounds |
