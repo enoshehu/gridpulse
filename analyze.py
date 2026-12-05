@@ -75,12 +75,19 @@ def analyze(db):
     over_100 = one(db, """
         SELECT COUNT(*) FROM hours WHERE share > 100 AND time_utc > ?""", (cutoff_30,))[0]
 
-    # 5) Green streak: longest run of hours above 50 %, last 30 days
+    # 5) Green streak: longest run of hours above 50 %, last 30 days (and when it started)
     streak = longest = 0
-    for (share,) in db.execute("""
-            SELECT share FROM hours WHERE time_utc > ? ORDER BY time_utc""", (cutoff_30,)):
-        streak = streak + 1 if share > 50 else 0
-        longest = max(longest, streak)
+    start = streak_start = None
+    for time_utc, share in db.execute("""
+            SELECT time_utc, share FROM hours WHERE time_utc > ? ORDER BY time_utc""", (cutoff_30,)):
+        if share > 50:
+            if streak == 0:
+                start = time_utc
+            streak += 1
+            if streak > longest:
+                longest, streak_start = streak, start
+        else:
+            streak = 0
 
     # 6) Dunkelflaute: wind + sun under 10 % of production. Who filled the gap?
     dark_hours, dark_coal, dark_gas = one(db, """
@@ -88,6 +95,19 @@ def analyze(db):
         WHERE time_utc > ?
           AND (wind + solar) < 0.10 * (wind + solar + biomass + hydro + coal + gas + other)""",
         (cutoff_30,))
+
+    # The day with the most Dunkelflaute hours (the page links to it)
+    darkest = one(db, """
+        SELECT day, COUNT(*) AS n FROM hours
+        WHERE time_utc > ?
+          AND (wind + solar) < 0.10 * (wind + solar + biomass + hydro + coal + gas + other)
+        GROUP BY day ORDER BY n DESC, day DESC LIMIT 1""", (cutoff_30,))
+
+    # Records: greenest single hour, greenest and greyest day (whole archive)
+    record = one(db, "SELECT time_utc, share FROM hours ORDER BY share DESC, time_utc DESC LIMIT 1")
+    daily = db.execute("""
+        SELECT day, ROUND(AVG(share), 1) AS avg FROM hours
+        GROUP BY day HAVING COUNT(*) >= 20 ORDER BY avg""").fetchall()
 
     # 7) How good is the forecast? Average miss per day, in percentage points
     accuracy = db.execute("""
@@ -112,6 +132,11 @@ def analyze(db):
         "solar_gwh": solar,
         "over_100_hours": over_100,
         "longest_green_streak": longest,
+        "streak_start": streak_start,
+        "darkest_day": darkest[0] if darkest else None,
+        "record": {"time": record[0], "share": record[1]},
+        "greenest_day": {"day": daily[-1][0], "share": daily[-1][1]} if daily else None,
+        "greyest_day": {"day": daily[0][0], "share": daily[0][1]} if daily else None,
         "dunkelflaute": {"hours": dark_hours, "coal_gw": dark_coal, "gas_gw": dark_gas},
         "forecast_error": [{"day": day, "error": error} for day, error in accuracy],
         "this_week": this_week,

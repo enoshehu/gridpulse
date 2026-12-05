@@ -124,3 +124,10 @@ The goal is more *depth*, not more features. Each idea builds on what exists.
 | 2026-12-05 | One "How it works" page (about.html), linked from an ⓘ on every widget | One place to maintain; each ⓘ jumps straight to its own section |
 | 2026-12-05 | Logo on the dark theme: thin white outline around "Grid", no plate | Keeps black "Grid" readable without changing the logo |
 | 2026-12-05 | Widget texts change with the result (e.g. weekend greener or not) | Every answer must stay true as the data changes |
+| 2026-12-05 | Dashboard can show any hour of the last 90 days, chosen in a clickable calendar | Users can explore the past with the same widgets; "now" stays the default |
+| 2026-12-05 | Fetch 90 days and backfill the archive once from the same API | 90 days to explore; same source, same checks, saved rows never change |
+| 2026-12-05 | Donut for "where the power came from" (part of production), ring for the renewable share of use | Owner wanted a pie; the donut shows parts of production, the ring a single share of use, labelled separately so the two are not confused |
+| 2026-12-05 | Three tabs (Dashboard, What the data says, Forecast) plus the How it works page | One page per question instead of one long scroll |
+| 2026-12-05 | No 7-day forecast | Energy-Charts only forecasts the rest of today; an own model would be a separate project, and a guess shown as a forecast would not be honest |
+| 2026-12-05 | Findings link to the hour or day they are about | Every number can be checked on the dashboard in one click |
+

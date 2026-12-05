@@ -4,7 +4,7 @@ import tempfile
 import unittest
 
 from analyze import analyze, load
-from fetch import append_new_rows, check_data, greenest_window, hourly
+from fetch import add_new_rows, check_data, greenest_window, hourly
 
 
 class TestHourly(unittest.TestCase):
@@ -29,9 +29,9 @@ class TestGreenestWindow(unittest.TestCase):
 
 class TestCheckData(unittest.TestCase):
     def setUp(self):
-        self.times = [i * 3600 for i in range(10)]
-        self.share = [50.0] * 10
-        self.sources = {"Wind": [5.0] * 10}
+        self.times = [i * 3600 for i in range(20)]
+        self.share = [50.0] * 20
+        self.sources = {"Wind": [5.0] * 20}
         self.now = self.times[-1] + 3600
 
     def test_good_data_has_no_problems(self):
@@ -46,9 +46,9 @@ class TestCheckData(unittest.TestCase):
         self.assertEqual(len(check_data(self.times, self.share, self.sources, self.now)), 1)
 
     def test_too_many_missing_hours(self):
-        times = self.times[:2] + self.times[9:]  # 7 hours missing
-        problems = check_data(times, [50.0] * 3, {"Wind": [5.0] * 3}, self.now)
-        self.assertIn("7 hours are missing", problems[0])
+        times = self.times[:2] + self.times[15:]  # 13 hours missing (12 allowed)
+        problems = check_data(times, [50.0] * 7, {"Wind": [5.0] * 7}, self.now)
+        self.assertIn("13 hours are missing", problems[0])
 
     def test_old_data(self):
         problems = check_data(self.times, self.share, self.sources, self.now + 24 * 3600)
@@ -59,19 +59,20 @@ class TestCheckData(unittest.TestCase):
         self.assertEqual(len(check_data(self.times, self.share, self.sources, self.now)), 1)
 
 
-class TestAppendNewRows(unittest.TestCase):
-    def test_adds_only_new_rows(self):
+class TestAddNewRows(unittest.TestCase):
+    def test_adds_only_rows_that_are_not_saved(self):
         with tempfile.TemporaryDirectory() as folder:
             filename = os.path.join(folder, "data", "history.csv")
             header = ["time_utc", "renewable_share"]
             rows = [["2026-12-01T10:00Z", 40], ["2026-12-01T11:00Z", 50]]
-            self.assertEqual(append_new_rows(filename, header, rows), 2)
-            # second run overlaps by one hour: only the new one is added
-            rows = [["2026-12-01T11:00Z", 99], ["2026-12-01T12:00Z", 60]]
-            self.assertEqual(append_new_rows(filename, header, rows), 1)
+            self.assertEqual(add_new_rows(filename, header, rows), 2)
+            # second run: one older hour (backfill), one saved hour with a
+            # different value (must not change), one new hour
+            rows = [["2026-12-01T09:00Z", 30], ["2026-12-01T11:00Z", 99], ["2026-12-01T12:00Z", 60]]
+            self.assertEqual(add_new_rows(filename, header, rows), 2)
             with open(filename) as f:
                 saved = list(csv.reader(f))
-            self.assertEqual(saved, [header, ["2026-12-01T10:00Z", "40"],
+            self.assertEqual(saved, [header, ["2026-12-01T09:00Z", "30"], ["2026-12-01T10:00Z", "40"],
                                      ["2026-12-01T11:00Z", "50"], ["2026-12-01T12:00Z", "60"]])
 
 
@@ -101,6 +102,10 @@ class TestAnalyze(unittest.TestCase):
         self.assertEqual(result["longest_green_streak"], 2)
         self.assertEqual(result["dunkelflaute"]["hours"], 1)
         self.assertEqual(result["forecast_error"], [{"day": "2026-12-05", "error": 10.0}])
+        self.assertEqual(result["record"], {"time": "2026-12-05T11:00Z", "share": 105.0})
+        self.assertEqual(result["streak_start"], "2026-12-05T11:00Z")
+        self.assertEqual(result["darkest_day"], "2026-12-05")
+        self.assertIsNone(result["greenest_day"])  # a day needs at least 20 hours to count
 
 
 if __name__ == "__main__":

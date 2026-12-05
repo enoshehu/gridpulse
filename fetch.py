@@ -17,13 +17,13 @@ from datetime import date, datetime, timedelta, timezone
 from analyze import TIME_FORMAT, analyze, load
 
 API = "https://api.energy-charts.info"
-DAYS = 30  # how many days of history to download
+DAYS = 90  # how many days of history to download (the page lets you go back this far)
 HISTORY_FILE = "data/history.csv"
 FORECAST_FILE = "data/forecasts.csv"
 
 # Limits for the data checks
 MAX_SHARE = 150         # share of load can go above 100 % when Germany exports extra green power
-MAX_MISSING_HOURS = 6   # allowed missing hours in the 30 days
+MAX_MISSING_HOURS = 12  # allowed missing hours in the 90 days
 MAX_AGE_HOURS = 6       # newest complete hour must be at most this old
 
 # Energy-Charts names -> the simpler groups shown on the page
@@ -110,24 +110,22 @@ def utc_stamp(seconds):
     return datetime.fromtimestamp(seconds, timezone.utc).strftime(TIME_FORMAT)
 
 
-def append_new_rows(filename, header, rows):
-    """Add rows whose time (first column) is newer than the last saved row.
-    Old rows are never changed. Returns how many rows were added."""
-    last_saved = ""
+def add_new_rows(filename, header, rows):
+    """Add rows whose time (first column) is not saved yet, older or newer.
+    Rows that are already saved are never changed. The file stays sorted by time.
+    Returns how many rows were added."""
+    saved = []
     if os.path.exists(filename):
         with open(filename) as f:
-            saved = list(csv.reader(f))
-            if len(saved) > 1:
-                last_saved = saved[-1][0]
+            saved = list(csv.reader(f))[1:]
+    saved_times = {row[0] for row in saved}
 
-    new_rows = [row for row in rows if row[0] > last_saved]
+    new_rows = [[str(value) for value in row] for row in rows if row[0] not in saved_times]
     os.makedirs(os.path.dirname(filename), exist_ok=True)
-    is_new_file = not os.path.exists(filename)
-    with open(filename, "a", newline="") as f:
+    with open(filename, "w", newline="") as f:
         writer = csv.writer(f)
-        if is_new_file:
-            writer.writerow(header)
-        writer.writerows(new_rows)
+        writer.writerow(header)
+        writer.writerows(sorted(saved + new_rows, key=lambda row: row[0]))
     return len(new_rows)
 
 
@@ -135,7 +133,7 @@ def main():
     end = date.today()
     start = end - timedelta(days=DAYS)
 
-    # 1) Past: production per source + renewable share
+    # 1) Past: production per source + renewable share (90 days, one download)
     power = get_json(f"/public_power?country=de&start={start}&end={end}")
     series = {p["name"]: p["data"] for p in power["production_types"]}
     times = power["unix_seconds"]
@@ -168,11 +166,11 @@ def main():
     #    not started yet (so I can later check how good it really was;
     #    the first saved version of each hour stays)
     now = time.time()
-    added = append_new_rows(
+    added = add_new_rows(
         HISTORY_FILE, ["time_utc", "renewable_share"] + list(sources),
         [[utc_stamp(t), share[i]] + [sources[name][i] for name in sources]
          for i, t in enumerate(hour_times)])
-    append_new_rows(FORECAST_FILE, ["time_utc", "forecast_share"],
+    add_new_rows(FORECAST_FILE, ["time_utc", "forecast_share"],
                     [[utc_stamp(t), s] for t, s in zip(f_times, f_share) if t > now])
 
     future = [(t, s) for t, s in zip(f_times, f_share) if t + 3600 > now]
@@ -183,7 +181,7 @@ def main():
     data = {
         "updated": datetime.now(timezone.utc).isoformat(timespec="minutes"),
         "now": {"time": hour_times[-1], "share": share[-1]},
-        "average_30d": round(sum(share) / len(share), 1),
+        "average_30d": round(sum(share[-30 * 24:]) / len(share[-30 * 24:]), 1),
         "history": {"time": hour_times, "share": share, "sources": sources},
         "forecast": {"time": f_times, "share": f_share},
         "greenest": {"start": best_start, "hours": 3, "share": best_avg},

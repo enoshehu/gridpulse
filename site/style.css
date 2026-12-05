@@ -55,8 +55,8 @@ body {
   paint-order: stroke fill;   /* outline behind the letters, so they keep their weight */
 }
 
-nav { display: flex; gap: 16px; align-items: center; }
-nav a { color: var(--text); font-size: 14px; }
+header nav { display: flex; gap: 16px; align-items: center; }
+header nav a { color: var(--text); font-size: 14px; }
 
 /* Small "i" in each card: opens the explanation on about.html */
 .info {
@@ -145,24 +145,60 @@ h2 {
 .chart { width: 100%; flex: 1; }
 .tall { min-height: 340px; }
 
-/* First screen: ring on the left, 24 hours on the right, mix bar underneath */
+/* Tabs */
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+.tabs a {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 15px;
+  padding: 10px 14px;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.tabs a:hover { color: var(--text); }
+.tabs a.active { color: var(--text); border-bottom-color: var(--green); }
+
+/* "Showing ..." line above the dashboard */
+.showing { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.showing p { margin: 0; color: var(--muted); }
+.showing b { color: var(--text); }
+.pill {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--green);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+a { color: var(--green); }
+
+/* Dashboard: ring and the day on top, then the donut beside the calendar */
 .first {
   display: grid;
   gap: 12px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-areas:
     "ring day day"
-    "ring green compare"
-    "mix mix mix";
+    "mix cal cal"
+    "green cal cal"
+    "compare cal cal";
 }
-.ring-card { grid-area: ring; }
-.day-card { grid-area: day; }
-.mix-card { grid-area: mix; }
-.first .card:nth-child(3) { grid-area: green; }
-.first .card:nth-child(4) { grid-area: compare; }
+.a-ring { grid-area: ring; }
+.a-day { grid-area: day; }
+.a-mix { grid-area: mix; }
+.a-cal { grid-area: cal; }
+.a-green { grid-area: green; }
+.a-compare { grid-area: compare; }
 #ring { min-height: 280px; }
-#day { min-height: 230px; }
-#mix { flex: none; height: 84px; }
+#day { min-height: 260px; }
+#mix { min-height: 330px; }
+#calendar { min-height: 640px; }
+#accuracy { min-height: 220px; }
+.wide { margin-top: 12px; }
+.note p:not(.label) { margin: 6px 0 0; max-width: 80ch; }
 
 /* Pulsing dot = "this is live data" */
 .dot {
@@ -191,7 +227,6 @@ h2 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-top: 12px;
 }
-.tiles .card:last-child { grid-column: span 2; }  /* 7 tiles, no empty hole */
 
 @media (max-width: 1000px) {
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -210,9 +245,10 @@ footer a { color: var(--text); }
 @media (max-width: 760px) {
   .first {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "ring" "day" "green" "compare" "mix";
+    grid-template-areas: "ring" "day" "mix" "green" "compare" "cal";
   }
+  #calendar { min-height: 560px; }
   .two, .tiles { grid-template-columns: minmax(0, 1fr); }
-  .tiles .card:last-child { grid-column: auto; }
   header { flex-direction: column; }
 }
+.tab > h2:first-child { margin-top: 0; }
