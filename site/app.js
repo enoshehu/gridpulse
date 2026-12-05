@@ -6,6 +6,9 @@
 // like #day-2026-11-18-13) shows that day and hour instead.
 
 const SOURCES = ["Solar", "Hydro", "Wind", "Biomass", "Gas", "Other", "Coal"];
+// One symbol per source, used everywhere next to its colour (see VISION.md)
+const ICON = { Solar: "☀️", Hydro: "💧", Wind: "💨", Biomass: "🌾", Gas: "🔥", Other: "⚡\uFE0F", Coal: "🪨" };
+const withIcon = name => ICON[name] + " " + name;
 const HISTORY = DATA.history;
 const LAST = HISTORY.time.length - 1;
 
@@ -71,7 +74,8 @@ let charts = {};
 function look() {
   return {
     textStyle: { fontFamily: "Inter, sans-serif", color: css("text") },
-    tooltip: { backgroundColor: css("surface"), borderColor: css("border"), textStyle: { color: css("text") } },
+    // confine: a tooltip never leaves its chart (and so never its card or the screen)
+    tooltip: { confine: true, backgroundColor: css("surface"), borderColor: css("border"), textStyle: { color: css("text") } },
   };
 }
 function axis() {
@@ -122,20 +126,27 @@ function mixOption(indexes) {
   const values = SOURCES.map(name => Math.round(average(indexes.map(i => HISTORY.sources[name][i])) * 10) / 10);
   const total = values.reduce((a, b) => a + b, 0);
   const green = values.slice(0, 4).reduce((a, b) => a + b, 0);  // Solar, Hydro, Wind, Biomass
+  const percent = name => Math.round(values[SOURCES.indexOf(name)] / total * 100);
+  // Big symbol inside slices of 6 % or more; smaller slices get theirs outside, on a short line
+  const label = name => percent(name) >= 6
+    ? { show: true, position: "inside", formatter: ICON[name], fontSize: 24 }
+    : { show: true, position: "outside", formatter: ICON[name], fontSize: 16 };
   return {
-    tooltip: { trigger: "item", formatter: p => p.name + ": " + p.value + " GW (" + p.percent.toFixed(0) + " % of production)" },
-    // the legend doubles as the table: every source with its share of production
-    legend: { bottom: 0, left: "center", icon: "rect", itemWidth: 10, itemHeight: 10, itemGap: 14,
+    tooltip: { trigger: "item", formatter: p => withIcon(p.name) + " · " + p.percent.toFixed(0) + " %<br>" + p.value + " GW" },
+    // the legend doubles as the table: every source with its symbol and share of production
+    legend: { bottom: 0, left: "center", icon: "rect", itemWidth: 10, itemHeight: 10, itemGap: 12,
               textStyle: { color: css("text"), fontFamily: "JetBrains Mono, monospace", fontSize: 12 },
-              formatter: name => name + " " + Math.round(values[SOURCES.indexOf(name)] / total * 100) + "%" },
+              formatter: name => withIcon(name) + " " + percent(name) + "%" },
     series: [{
-      type: "pie", radius: ["50%", "78%"], center: ["50%", "40%"], animationDurationUpdate: 400,
+      type: "pie", radius: ["42%", "66%"], center: ["50%", "40%"], animationDurationUpdate: 400,
       itemStyle: { borderColor: css("surface"), borderWidth: 2 },
-      label: { show: false },
-      emphasis: { scaleSize: 6 },
-      data: SOURCES.map((name, k) => ({ name: name, value: values[k], itemStyle: { color: css(name.toLowerCase()) } })),
+      avoidLabelOverlap: true,
+      labelLine: { length: 8, length2: 6, lineStyle: { color: css("muted") } },
+      emphasis: { scaleSize: 8, label: { fontSize: 30 } },
+      data: SOURCES.map((name, k) => ({ name: name, value: values[k], label: label(name),
+                                         itemStyle: { color: css(name.toLowerCase()) } })),
     }],
-    graphic: [{ type: "text", left: "center", top: "34%",
+    graphic: [{ type: "text", left: "center", top: "35%",
       style: { text: total.toFixed(1) + " GW\n" + Math.round(green / total * 100) + " % green", align: "center",
                fill: css("text"), font: "600 14px 'JetBrains Mono', monospace", lineHeight: 20 } }],
   };
@@ -152,6 +163,8 @@ function showHour(i) {
 // Ring + donut back to the chosen hour and day (when the cursor leaves the line)
 function showChosen() {
   const i = chosen === null ? LAST : chosen;
+  // the page background gets greener with this hour's renewable share
+  document.documentElement.style.setProperty("--g", Math.min(Math.max(HISTORY.share[i], 0), 100) / 100);
   charts.ring.setOption(ringOption(HISTORY.share[i], "renewable at " + hour(HISTORY.time[i])));
   setText("ring-label", chosen === null ? "Latest measurement"
                                         : "Renewable share, " + dayName(HISTORY.time[i]) + ", " + hour(HISTORY.time[i]));
@@ -257,15 +270,16 @@ function drawCalendar() {
   }));
   if (calendarZoom === null) calendarZoom = [100 - 30 / DAY_KEYS.length * 100, 100];  // last 30 days first
   charts.calendar.setOption({
-    grid: { left: 92, right: 36, top: 6, bottom: 64 },
+    grid: { left: 92, right: 36, top: 6, bottom: 78 },
     tooltip: { formatter: p => rows[p.value[1]] + ", " + String(p.value[0]).padStart(2, "0") + ":00 · " + p.value[2] + " % renewable" },
     xAxis: { type: "category", data: [...Array(24).keys()].map(h => String(h).padStart(2, "0")), ...axis(),
              splitLine: { show: false }, axisLabel: { ...axis().axisLabel, interval: 2 } },
     yAxis: { type: "category", data: rows, inverse: true, ...axis(), splitLine: { show: false } },
     dataZoom: [{ type: "inside", yAxisIndex: 0, start: calendarZoom[0], end: calendarZoom[1], zoomOnMouseWheel: false, moveOnMouseWheel: true },
-               { type: "slider", yAxisIndex: 0, start: calendarZoom[0], end: calendarZoom[1], width: 14, right: 6, top: 6, bottom: 64,
+               { type: "slider", yAxisIndex: 0, start: calendarZoom[0], end: calendarZoom[1], width: 14, right: 6, top: 6, bottom: 78,
                  borderColor: css("border"), fillerColor: css("green") + "33", showDetail: false, brushSelect: false }],
-    visualMap: { min: 0, max: 100, dimension: 2, calculable: true, orient: "horizontal", left: "center", bottom: 0,
+    visualMap: { min: 0, max: 100, dimension: 2, calculable: true, orient: "horizontal", left: "center", bottom: 4,
+                 itemHeight: 160, itemWidth: 12,
                  textStyle: { color: css("muted") }, inRange: { color: [css("track"), css("green")] }, formatter: v => Math.round(v) + "%" },
     series: [{ type: "heatmap", data: cells, itemStyle: { borderColor: css("surface"), borderWidth: 1 },
                emphasis: { itemStyle: { borderColor: css("text"), borderWidth: 2 } } }],
@@ -330,15 +344,15 @@ function drawFindings() {
 
   setText("dark", a.dunkelflaute.hours + " hours");
   if (a.dunkelflaute.hours > 0 && a.darkest_day) {
-    setLinks("dark-text", ["with almost no wind and sun (under 10 % of production), last 30 days. Coal ran at " +
-      a.dunkelflaute.coal_gw + " GW and gas at " + a.dunkelflaute.gas_gw + " GW on average. Worst day: ", dayLink(a.darkest_day), "."]);
+    setLinks("dark-text", ["with almost no wind and sun (under 10 % of production), last 30 days. " + ICON.Coal + " Coal ran at " +
+      a.dunkelflaute.coal_gw + " GW and " + ICON.Gas + " gas at " + a.dunkelflaute.gas_gw + " GW on average. Worst day: ", dayLink(a.darkest_day), "."]);
   } else {
     setText("dark-text", "with almost no wind and sun (under 10 % of production), last 30 days.");
   }
 
-  setText("wind-sun", a.wind_gwh >= a.solar_gwh ? "Wind" : "Sun");
-  setText("wind-sun-text", "Last 30 days: " + a.wind_gwh.toLocaleString("en-GB") + " GWh from wind, " +
-          a.solar_gwh.toLocaleString("en-GB") + " GWh from solar.");
+  setText("wind-sun", a.wind_gwh >= a.solar_gwh ? ICON.Wind + " Wind" : ICON.Solar + " Sun");
+  setText("wind-sun-text", "Last 30 days: " + ICON.Wind + " " + a.wind_gwh.toLocaleString("en-GB") + " GWh from wind, " +
+          ICON.Solar + " " + a.solar_gwh.toLocaleString("en-GB") + " GWh from solar.");
 
   if (a.weekend !== null && a.weekday !== null) {
     setText("weekend", points(a.weekend - a.weekday));
@@ -348,6 +362,7 @@ function drawFindings() {
   }
   if (a.this_week !== null && a.last_week !== null) {
     setText("week", points(a.this_week - a.last_week));
+    setText("week-emoji", a.this_week >= a.last_week ? "📈" : "📉");
     setText("week-text", "Last 7 days: " + a.this_week + " %. The 7 days before: " + a.last_week + " %.");
   }
 
@@ -384,8 +399,9 @@ function drawFindings() {
   // Production by source, 90 days, with zoom. Click anywhere to open that hour.
   newChart("sources", {
     grid: { left: 56, right: 12, top: 40, bottom: 70 },
-    legend: { top: 0, left: 0, icon: "rect", itemWidth: 10, itemHeight: 10, textStyle: { color: css("text") } },
-    tooltip: { trigger: "axis", order: "seriesDesc", valueFormatter: v => v + " GW" },
+    legend: { top: 0, left: 0, icon: "rect", itemWidth: 10, itemHeight: 10, textStyle: { color: css("text") }, formatter: withIcon },
+    tooltip: { trigger: "axis", order: "seriesDesc",
+               formatter: list => list[0].axisValue + list.map(p => "<br>" + p.marker + withIcon(p.seriesName) + "  <b>" + p.value + " GW</b>").join("") },
     xAxis: { type: "category", boundaryGap: false, data: HISTORY.time.map(t => dayName(t) + ", " + hour(t)), ...axis(),
              splitLine: { show: false }, axisLabel: { ...axis().axisLabel, hideOverlap: true, formatter: v => v.split(",")[0] } },
     yAxis: { type: "value", ...axis(), axisLabel: { ...axis().axisLabel, formatter: "{value} GW" } },
@@ -494,7 +510,23 @@ document.getElementById("theme-button").addEventListener("click", () => {
   setTheme(document.documentElement.dataset.theme === "fintech" ? "swiss" : "fintech");
 });
 window.addEventListener("hashchange", route);
-window.addEventListener("resize", () => Object.values(charts).forEach(chart => chart.resize()));
+// Each chart redraws when its own box changes size, so it always fits inside its card
+const resizer = new ResizeObserver(entries => entries.forEach(e => {
+  const chart = echarts.getInstanceByDom(e.target);
+  if (chart) chart.resize();
+}));
+document.querySelectorAll(".chart").forEach(element => resizer.observe(element));
+
+// Stat tiles lean a little towards the cursor (CSS only applies it with a mouse and without reduced motion)
+document.querySelectorAll(".tilt").forEach(card => {
+  card.addEventListener("pointermove", event => {
+    const box = card.getBoundingClientRect();
+    const x = (event.clientX - box.left) / box.width - 0.5, y = (event.clientY - box.top) / box.height - 0.5;
+    card.style.setProperty("--ry", (x * 8).toFixed(2) + "deg");
+    card.style.setProperty("--rx", (-y * 8).toFixed(2) + "deg");
+  });
+  card.addEventListener("pointerleave", () => { card.style.removeProperty("--rx"); card.style.removeProperty("--ry"); });
+});
 
 // --- Start ---
 let savedTheme = "fintech";

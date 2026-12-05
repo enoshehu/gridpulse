@@ -36,6 +36,8 @@
 - **What the data says**: record hour, greenest and greyest day, streaks, Dunkelflaute, wind vs sun and more, all answered with SQL and linked to the day they are about
 - **Forecast**: today's Energy-Charts forecast and how accurate it has been so far
 - **Two themes**: Fintech (dark) and Swiss (light); the choice is remembered
+- **Readable without colour**: each energy source has an earth colour and its own symbol (☀️ 💧 💨 🌾 🔥 ⚡ 🪨), tested for colour blindness
+- **The page shows the answer**: the background turns greener the greener the hour on show
 - **Honest data**: values above 100 % are shown as they are, gaps stay gaps, bad data is never published, and there is no made-up 7-day forecast
 
 How green is Germany's electricity right now, how green was it over the last 7 or 30 days, and when are the greenest hours left today? Plus small widgets that answer one question each, calculated with SQL from GridPulse's own growing archive.
