@@ -1,6 +1,8 @@
 # GridPulse: what it is and what it will be
 
 > **Germany's grid has a pulse. GridPulse shows you when it beats green.**
+>
+> Watch Germany's power turn green, hour by hour.
 
 ## The question it answers
 
@@ -9,6 +11,15 @@
 3. **Next:** when are the greenest hours still to come today?
 
 "Green" means exactly one thing: the **renewable share of load**, i.e. the % of electricity use covered by wind, solar, hydro and biomass, as published by Energy-Charts.
+
+## The page
+
+1. **Top (visible without scrolling):** the latest renewable share, plus a chart of the **last 24 hours**.
+2. **Widgets:** small cards, one question each. Today: "greenest 3 hours left today" and "where the power came from in the last 24 hours". More widgets are added one at a time (see the widget backlog).
+3. **The past:** 7 or 30 days, renewable share and production by source.
+4. **Footer:** a clear data-source label (Energy-Charts, Fraunhofer ISE, CC BY 4.0) and what "renewable share" means.
+
+"Live" means: the data updates every hour, the page reloads itself every 10 minutes, and the charts animate. It is **not** real-time. Measured data arrives about 1 to 2 hours late, and the page says so.
 
 ## Who it is for
 
@@ -22,16 +33,17 @@ Build order: engineering first, then analysis, then frontend. Charts built on un
 | Part | What it proves | How |
 |---|---|---|
 | Data engineering | I can fetch, check and keep data reliably | Hourly GitHub Action, data checks that fail loudly, my own stored history |
-| Data analysis | I can turn data into findings with numbers | 3 written findings, computed by a script, shown on the page |
+| Data analysis | I can turn data into findings with numbers | Widgets answering one question each, computed with SQL (SQLite) from my own history |
 | Frontend | I can present data clearly | One page, plain HTML/CSS/JS + Chart.js, works on a phone |
 
 ## What it is NOT (scope limits)
 
 - No forecasting model of my own. The forecast comes from Energy-Charts.
-- No regional breakdown. All of Germany only.
+- No city or regional view. Germany is one electricity market and one price zone: the renewable share is the same for Essen and for Munich, so a city search would show the same number everywhere. That would be a fake feature.
+- No customisable widgets or user accounts. Maybe later; not before the basics are finished.
 - No CO₂ intensity. Renewable share only.
 - No second data source for now (SMARD is a possible later addition, not a goal).
-- No backend server, no database server, no React, no user accounts.
+- No backend server, no database server, no React.
 
 Any new feature needs a one-line "why" before it goes in.
 
@@ -51,14 +63,21 @@ Why not let the browser call the API directly? The API only allows browser reque
 | 1 | Working page | Live data, 7/30-day charts, forecast, greenest 3 hours, tests pass | ✅ Done (2026-11-30) |
 | 2 | Repo + live site | Code is on GitHub in its own repo, site is live on GitHub Pages | ⏳ Repo done (2026-12-05), Pages not switched on yet |
 | 3 | Reliable data | Checks for missing hours, impossible values, negative production and stale data. A failed check fails the workflow. History is appended to `data/history.csv` once a day (one commit per day, not 24). | ✅ Done (2026-12-05) |
-| 4 | Findings | `analyze.py` answers the 3 questions below from my own history. The numbers appear on the page and in the README. | To do |
+| 4 | Analyst widgets | `analyze.py` loads `data/history.csv` into SQLite (built into Python), answers the first 3 widget questions with SQL queries, and writes the answers for the page | To do |
 | 5 | Design pass | I restyle the page myself and write "What I learned" in my own words | To do |
 
-### The 3 analyst questions (milestone 4)
+### Widget backlog (one widget = one question)
 
-1. What is the greenest hour of the day, on average?
-2. Are weekends greener than weekdays, and by how much?
-3. Did wind or solar carry the renewables this month?
+Built one at a time, top to bottom. The first 3 are milestone 4.
+
+1. **When should I charge?** Which hour of the day is greenest on average?
+2. **Weekend vs weekday:** are weekends greener, and by how much?
+3. **Wind or sun?** Which one carried the renewables this month?
+4. **Over 100 %:** how many hours this month did Germany make more green power than it used?
+5. **Green streak:** longest run of hours above 50 % renewable.
+6. **Dunkelflaute watch:** hours with almost no wind and sun (wind + solar under 10 % of use), and who filled the gap: coal or gas?
+7. **How good is the forecast?** Compare yesterday's Energy-Charts forecast with what was really measured. Needs the forecast to be stored too.
+8. **This week vs last week:** greener or dirtier, and by how many percentage points?
 
 ## Decisions so far
 
@@ -74,7 +93,11 @@ Why not let the browser call the API directly? The API only allows browser reque
 | 2026-12-05 | Own repo, separate from SIGNAL-OPS | Signal Ops stays visible as earlier, finished work |
 | 2026-12-05 | Tagline: "Germany's grid has a pulse. GridPulse shows you when it beats green." | Owner liked it best |
 | 2026-12-05 | Renewable share may go up to 150 %, not 100 % | Real data reached 102.4 %: on very green hours Germany exports the extra |
+| 2026-12-05 | Show values above 100 % as they are, with a dashed 100 % line | They are real. Cutting or averaging them would make the data wrong |
+| 2026-12-05 | Main view = last 24 hours, then widgets | One clear answer before scrolling |
+| 2026-12-05 | No city view, no custom widgets for now | No real city-level data exists; custom widgets add accounts and complexity |
+| 2026-12-05 | SQL (SQLite) for the analysis, CSV stays the archive | Shows SQL skills; a CSV is readable on GitHub and easy to diff |
 
 ## Still open
 
-- The 3 analyst questions (milestone 4): confirm or replace them.
+- Which widget comes after the first 3.

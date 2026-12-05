@@ -3,29 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Watch Germany's power turn green, hour by hour.">
   <title>GridPulse</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>GridPulse</h1>
-  <p class="subtitle">How green is Germany's electricity right now, and when is the next green window?</p>
+  <header>
+    <h1>GridPulse</h1>
+    <p class="tagline">Germany's grid has a pulse. GridPulse shows you when it beats green.</p>
+    <p class="subtitle">Watch Germany's power turn green, hour by hour.</p>
+  </header>
 
-  <section class="cards">
-    <div class="card" id="now-card">
-      <h2>Latest measurement</h2>
+  <!-- Main view: the last 24 hours -->
+  <section class="hero">
+    <div class="hero-number">
+      <p class="live"><span class="dot"></span> Latest measurement, <span id="now-time"></span></p>
       <p class="big" id="now-share"></p>
-      <p id="now-text"></p>
+      <p>of Germany's electricity use came from renewables</p>
+      <p class="small" id="now-compare"></p>
     </div>
-    <div class="card">
-      <h2>Greenest 3 hours left today</h2>
-      <p class="big" id="green-time"></p>
-      <p id="green-text"></p>
+    <div class="hero-chart">
+      <h2>Renewable share, last 24 hours</h2>
+      <canvas id="day-chart"></canvas>
     </div>
   </section>
 
-  <section>
-    <h2>Forecast: renewable share for the rest of today</h2>
-    <canvas id="forecast-chart"></canvas>
+  <!-- Widgets: one question each -->
+  <section class="widgets">
+    <div class="widget">
+      <h2>Greenest 3 hours left today</h2>
+      <p class="big" id="green-time"></p>
+      <p class="small" id="green-text"></p>
+      <canvas id="forecast-chart"></canvas>
+    </div>
+    <div class="widget">
+      <h2>Where the power came from, last 24 hours</h2>
+      <canvas id="mix-chart"></canvas>
+    </div>
   </section>
 
   <section>
@@ -34,15 +48,25 @@
       <button data-days="7" class="active">Last 7 days</button>
       <button data-days="30">Last 30 days</button>
     </p>
-    <h3>Renewable share of electricity use (%)</h3>
+    <h3>Renewable share (%)</h3>
     <canvas id="share-chart"></canvas>
     <h3>Electricity production by source (GW). Click a source to hide it.</h3>
     <canvas id="sources-chart"></canvas>
   </section>
 
   <footer>
-    Data: <a href="https://www.energy-charts.info">Energy-Charts</a> (Fraunhofer ISE), public net electricity production in Germany.
-    Last update: <span id="updated"></span>
+    <p>
+      <strong>Data source:</strong> <a href="https://www.energy-charts.info">Energy-Charts</a> by Fraunhofer ISE
+      (public net electricity production in Germany), licensed
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+      Forecast also by Energy-Charts. GridPulse does not make its own forecast.
+    </p>
+    <p>
+      "Renewable share" = wind, solar, hydro and biomass as a % of electricity use (load).
+      It can go above 100 % when Germany produces more green power than it uses and exports the rest.
+      Measured data arrives about 1 to 2 hours late. The page updates every hour.
+    </p>
+    <p>Last update: <span id="updated"></span></p>
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
