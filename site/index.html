@@ -42,6 +42,55 @@
     </div>
   </section>
 
+  <!-- Analyst widgets: answered with SQL from the GridPulse archive -->
+  <section>
+    <h2>What the data says</h2>
+    <p class="small" id="since"></p>
+    <div class="widgets">
+      <div class="widget">
+        <h2>When should I charge?</h2>
+        <p class="big" id="best-hour"></p>
+        <p class="small" id="best-hour-text"></p>
+        <canvas id="hour-chart"></canvas>
+      </div>
+      <div class="widget">
+        <h2>Wind or sun?</h2>
+        <p class="big" id="wind-sun"></p>
+        <p class="small" id="wind-sun-text"></p>
+      </div>
+      <div class="widget">
+        <h2>Weekend vs weekday</h2>
+        <p class="big" id="weekend"></p>
+        <p class="small" id="weekend-text"></p>
+      </div>
+      <div class="widget">
+        <h2>This week vs last week</h2>
+        <p class="big" id="week"></p>
+        <p class="small" id="week-text"></p>
+      </div>
+      <div class="widget">
+        <h2>Over 100 %</h2>
+        <p class="big" id="over-100"></p>
+        <p class="small">in the last 30 days, Germany made more green power than it used and exported the rest.</p>
+      </div>
+      <div class="widget">
+        <h2>Green streak</h2>
+        <p class="big" id="streak"></p>
+        <p class="small">Longest run of hours above 50 % renewable in the last 30 days.</p>
+      </div>
+      <div class="widget">
+        <h2>Dunkelflaute watch</h2>
+        <p class="big" id="dark"></p>
+        <p class="small" id="dark-text"></p>
+      </div>
+      <div class="widget">
+        <h2>How good is the forecast?</h2>
+        <p class="big" id="forecast-error"></p>
+        <p class="small" id="forecast-error-text"></p>
+      </div>
+    </div>
+  </section>
+
   <section>
     <h2>The past</h2>
     <p>
@@ -65,6 +114,7 @@
       "Renewable share" = wind, solar, hydro and biomass as a % of electricity use (load).
       It can go above 100 % when Germany produces more green power than it uses and exports the rest.
       Measured data arrives about 1 to 2 hours late. The page updates every hour.
+      "What the data says" is calculated from GridPulse's own archive of hourly data, which grows every day.
     </p>
     <p>Last update: <span id="updated"></span></p>
   </footer>

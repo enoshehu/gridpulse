@@ -95,6 +95,72 @@ function drawMix() {
   });
 }
 
+// --- Analyst widgets (numbers come from analyze.py) ---
+function points(value) {
+  return (value > 0 ? "+" : "") + value.toFixed(1) + " points";
+}
+
+function drawAnalysis() {
+  const a = DATA.analysis;
+  const since = new Date(a.since.replace("Z", ":00Z"));
+  setText("since", "Calculated from the GridPulse archive: every hour since " +
+          since.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + ".");
+
+  // When should I charge?
+  setText("best-hour", String(a.best_hour.hour).padStart(2, "0") + ":00");
+  setText("best-hour-text", "On average the greenest hour (" + a.best_hour.share + " % renewable). " +
+          "The least green is " + String(a.worst_hour.hour).padStart(2, "0") + ":00 (" + a.worst_hour.share + " %).");
+  new Chart(document.getElementById("hour-chart"), {
+    type: "bar",
+    data: {
+      labels: a.by_hour.map((share, h) => String(h).padStart(2, "0")),
+      datasets: [{ label: "Average renewable share by hour (%)", data: a.by_hour,
+                   backgroundColor: a.by_hour.map((share, h) => h === a.best_hour.hour ? GREEN : "#cfe8e4") }],
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { min: 0 } } },
+  });
+
+  // Wind or sun?
+  const winner = a.wind_gwh >= a.solar_gwh ? "Wind" : "Sun";
+  setText("wind-sun", winner);
+  setText("wind-sun-text", "Last 30 days: " + a.wind_gwh.toLocaleString("en-GB") + " GWh from wind, " +
+          a.solar_gwh.toLocaleString("en-GB") + " GWh from solar.");
+
+  // Weekend vs weekday
+  if (a.weekend !== null && a.weekday !== null) {
+    setText("weekend", points(a.weekend - a.weekday));
+    setText("weekend-text", "Weekends: " + a.weekend + " % renewable on average, weekdays: " + a.weekday +
+            " %. Fewer factories run at the weekend, so the same green power covers more of the use.");
+  }
+
+  // This week vs last week
+  if (a.this_week !== null && a.last_week !== null) {
+    setText("week", points(a.this_week - a.last_week));
+    setText("week-text", "Last 7 days: " + a.this_week + " %. The 7 days before: " + a.last_week + " %.");
+  }
+
+  setText("over-100", a.over_100_hours + " hours");
+  setText("streak", a.longest_green_streak + " hours");
+
+  // Dunkelflaute: almost no wind and sun
+  setText("dark", a.dunkelflaute.hours + " hours");
+  setText("dark-text", "in the last 30 days with almost no wind and sun (under 10 % of production). " +
+          (a.dunkelflaute.hours > 0 ? "In those hours coal ran at " + a.dunkelflaute.coal_gw +
+           " GW and gas at " + a.dunkelflaute.gas_gw + " GW on average." : ""));
+
+  // How good is the forecast?
+  const errors = a.forecast_error;
+  if (errors.length === 0) {
+    setText("forecast-error", "Collecting");
+    setText("forecast-error-text", "GridPulse has started saving the forecast. First results soon.");
+  } else {
+    const average = errors.reduce((sum, e) => sum + e.error, 0) / errors.length;
+    setText("forecast-error", average.toFixed(1) + " points");
+    setText("forecast-error-text", "Average miss between forecast and measured renewable share, over " +
+            errors.length + " day(s). Measured since GridPulse started saving forecasts.");
+  }
+}
+
 // --- The past: 7 or 30 days (redrawn when a button is clicked) ---
 let shareChart, sourcesChart;
 
@@ -145,6 +211,7 @@ setText("updated", new Date(DATA.updated).toLocaleString("en-GB", { timeZone: "E
 drawHero();
 drawGreenest();
 drawMix();
+drawAnalysis();
 drawHistory(7);
 
 // New data is published every hour, so reload the page every 10 minutes.

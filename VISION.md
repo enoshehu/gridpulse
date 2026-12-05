@@ -15,9 +15,10 @@
 ## The page
 
 1. **Top (visible without scrolling):** the latest renewable share, plus a chart of the **last 24 hours**.
-2. **Widgets:** small cards, one question each. Today: "greenest 3 hours left today" and "where the power came from in the last 24 hours". More widgets are added one at a time (see the widget backlog).
-3. **The past:** 7 or 30 days, renewable share and production by source.
-4. **Footer:** a clear data-source label (Energy-Charts, Fraunhofer ISE, CC BY 4.0) and what "renewable share" means.
+2. **Widgets:** small cards, one question each: "greenest 3 hours left today", "where the power came from in the last 24 hours".
+3. **What the data says:** analyst widgets, calculated with SQL from my own archive (see the widget list).
+4. **The past:** 7 or 30 days, renewable share and production by source.
+5. **Footer:** a clear data-source label (Energy-Charts, Fraunhofer ISE, CC BY 4.0) and what "renewable share" means.
 
 "Live" means: the data updates every hour, the page reloads itself every 10 minutes, and the charts animate. It is **not** real-time. Measured data arrives about 1 to 2 hours late, and the page says so.
 
@@ -50,8 +51,9 @@ Any new feature needs a one-line "why" before it goes in.
 ## How it works
 
 ```
-Energy-Charts API ──(every hour, GitHub Actions)──> fetch.py ──> checks ──> site/data.js ──> GitHub Pages
-                                                                      └──> data/history.csv (my own archive)
+Energy-Charts API ──(every hour)──> fetch.py ──> checks ──> data/history.csv + data/forecasts.csv (my archive)
+                                                                      │
+                                                    analyze.py (SQL) <┘──> site/data.js ──> GitHub Pages
 ```
 
 Why not let the browser call the API directly? The API only allows browser requests from its own website (CORS) and is rate-limited to about 2 requests per minute per IP. Verified 2026-11-30.
@@ -61,14 +63,14 @@ Why not let the browser call the API directly? The API only allows browser reque
 | # | Milestone | Done when | Status |
 |---|---|---|---|
 | 1 | Working page | Live data, 7/30-day charts, forecast, greenest 3 hours, tests pass | ✅ Done (2026-11-30) |
-| 2 | Repo + live site | Code is on GitHub in its own repo, site is live on GitHub Pages | ⏳ Repo done (2026-12-05), Pages not switched on yet |
+| 2 | Repo + live site | Code is on GitHub in its own repo, site is live on GitHub Pages | ✅ Done (2026-12-05) |
 | 3 | Reliable data | Checks for missing hours, impossible values, negative production and stale data. A failed check fails the workflow. History is appended to `data/history.csv` once a day (one commit per day, not 24). | ✅ Done (2026-12-05) |
-| 4 | Analyst widgets | `analyze.py` loads `data/history.csv` into SQLite (built into Python), answers the first 3 widget questions with SQL queries, and writes the answers for the page | To do |
+| 4 | Analyst widgets | `analyze.py` loads the archive into SQLite (built into Python), answers the widget questions with SQL queries, and writes the answers for the page | ✅ Done (2026-12-05) |
 | 5 | Design pass | I restyle the page myself and write "What I learned" in my own words | To do |
 
-### Widget backlog (one widget = one question)
+### Analyst widgets (one widget = one question)
 
-Built one at a time, top to bottom. The first 3 are milestone 4.
+All 8 are built. Number 7 shows "Collecting" until enough forecasts are archived.
 
 1. **When should I charge?** Which hour of the day is greenest on average?
 2. **Weekend vs weekday:** are weekends greener, and by how much?
@@ -76,7 +78,7 @@ Built one at a time, top to bottom. The first 3 are milestone 4.
 4. **Over 100 %:** how many hours this month did Germany make more green power than it used?
 5. **Green streak:** longest run of hours above 50 % renewable.
 6. **Dunkelflaute watch:** hours with almost no wind and sun (wind + solar under 10 % of use), and who filled the gap: coal or gas?
-7. **How good is the forecast?** Compare yesterday's Energy-Charts forecast with what was really measured. Needs the forecast to be stored too.
+7. **How good is the forecast?** Compare the Energy-Charts forecast with what was really measured. Only forecasts saved *before* the hour started count, otherwise the "forecast" is just a copy of the result.
 8. **This week vs last week:** greener or dirtier, and by how many percentage points?
 
 ## Decisions so far
@@ -97,7 +99,19 @@ Built one at a time, top to bottom. The first 3 are milestone 4.
 | 2026-12-05 | Main view = last 24 hours, then widgets | One clear answer before scrolling |
 | 2026-12-05 | No city view, no custom widgets for now | No real city-level data exists; custom widgets add accounts and complexity |
 | 2026-12-05 | SQL (SQLite) for the analysis, CSV stays the archive | Shows SQL skills; a CSV is readable on GitHub and easy to diff |
+| 2026-12-05 | Archive the forecast, only for hours that have not started | Lets me measure forecast accuracy honestly; nobody can collect this data afterwards |
 
 ## Still open
 
-- Which widget comes after the first 3.
+- Which of the "make it bigger" ideas comes next (see below).
+
+## Make it bigger: ideas, best first
+
+The goal is more *depth*, not more features. Each idea builds on what exists.
+
+1. **Findings write-up.** A short "What I found" section in the README with the real numbers (greenest hour, weekend effect, Dunkelflaute hours), written in my own words. A recruiter reads this before looking at any code.
+2. **Forecast accuracy over months.** The forecast archive grows every day. After a few months GridPulse can answer "how often is the green-hours forecast wrong, and when?" Nobody can collect that data after the fact.
+3. **Pipeline health widget.** Archive size, missing hours, last successful run. Shows that the data engineering part is reliable, in public.
+4. **Monthly report.** `analyze.py` writes a short Markdown report per month into `reports/`. A history of findings that builds itself.
+5. **Seasons.** Once the archive covers winter and summer: when does solar overtake wind?
+6. **Germany vs a neighbour** (for example France, mostly nuclear). Same API, one extra parameter. Only after 1 to 5.

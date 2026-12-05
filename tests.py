@@ -3,7 +3,8 @@ import os
 import tempfile
 import unittest
 
-from fetch import check_data, greenest_window, hourly, save_history
+from analyze import analyze, load
+from fetch import append_new_rows, check_data, greenest_window, hourly
 
 
 class TestHourly(unittest.TestCase):
@@ -58,18 +59,48 @@ class TestCheckData(unittest.TestCase):
         self.assertEqual(len(check_data(self.times, self.share, self.sources, self.now)), 1)
 
 
-class TestSaveHistory(unittest.TestCase):
-    def test_adds_only_new_hours(self):
+class TestAppendNewRows(unittest.TestCase):
+    def test_adds_only_new_rows(self):
         with tempfile.TemporaryDirectory() as folder:
             filename = os.path.join(folder, "data", "history.csv")
-            self.assertEqual(save_history([0, 3600], [40, 50], {"Wind": [1, 2]}, filename), 2)
+            header = ["time_utc", "renewable_share"]
+            rows = [["2026-12-01T10:00Z", 40], ["2026-12-01T11:00Z", 50]]
+            self.assertEqual(append_new_rows(filename, header, rows), 2)
             # second run overlaps by one hour: only the new one is added
-            self.assertEqual(save_history([3600, 7200], [50, 60], {"Wind": [2, 3]}, filename), 1)
+            rows = [["2026-12-01T11:00Z", 99], ["2026-12-01T12:00Z", 60]]
+            self.assertEqual(append_new_rows(filename, header, rows), 1)
             with open(filename) as f:
-                rows = list(csv.reader(f))
-            self.assertEqual(rows[0], ["time_utc", "renewable_share", "Wind"])
-            self.assertEqual([r[0] for r in rows[1:]],
-                             ["1970-01-01T00:00Z", "1970-01-01T01:00Z", "1970-01-01T02:00Z"])
+                saved = list(csv.reader(f))
+            self.assertEqual(saved, [header, ["2026-12-01T10:00Z", "40"],
+                                     ["2026-12-01T11:00Z", "50"], ["2026-12-01T12:00Z", "60"]])
+
+
+class TestAnalyze(unittest.TestCase):
+    def test_answers_from_a_small_archive(self):
+        header = "time_utc,renewable_share,Wind,Solar,Biomass,Hydro,Coal,Gas,Other\n"
+        rows = [  # Sat 5 Dec 2026, 11:00 to 14:00 in Berlin (UTC + 1)
+            "2026-12-05T10:00Z,40,10,1,4,1,10,10,1\n",
+            "2026-12-05T11:00Z,105,30,5,4,1,2,2,1\n",  # over 100 %
+            "2026-12-05T12:00Z,60,20,3,4,1,8,8,1\n",
+            "2026-12-05T13:00Z,10,0.5,0.5,4,1,20,20,1\n",  # Dunkelflaute
+        ]
+        with tempfile.TemporaryDirectory() as folder:
+            history = os.path.join(folder, "history.csv")
+            forecasts = os.path.join(folder, "forecasts.csv")
+            with open(history, "w") as f:
+                f.write(header + "".join(rows))
+            with open(forecasts, "w") as f:
+                f.write("time_utc,forecast_share\n2026-12-05T10:00Z,50\n2026-12-05T11:00Z,95\n")
+
+            result = analyze(load(history, forecasts))
+
+        self.assertEqual(result["best_hour"], {"hour": 12, "share": 105.0})
+        self.assertEqual(result["weekend"], 53.8)
+        self.assertIsNone(result["weekday"])
+        self.assertEqual(result["over_100_hours"], 1)
+        self.assertEqual(result["longest_green_streak"], 2)
+        self.assertEqual(result["dunkelflaute"]["hours"], 1)
+        self.assertEqual(result["forecast_error"], [{"day": "2026-12-05", "error": 10.0}])
 
 
 if __name__ == "__main__":

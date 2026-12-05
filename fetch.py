@@ -1,6 +1,7 @@
 """GridPulse: download German electricity data from Energy-Charts,
-check it, save it as site/data.js for the web page, and add new hours
-to my own archive in data/history.csv.
+check it, add new hours to my own archive (data/history.csv and
+data/forecasts.csv), answer the widget questions (analyze.py) and
+save everything as site/data.js for the web page.
 
 Run:  python fetch.py
 Uses only the Python standard library.
@@ -13,9 +14,12 @@ import urllib.error
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
 
+from analyze import TIME_FORMAT, analyze, load
+
 API = "https://api.energy-charts.info"
 DAYS = 30  # how many days of history to download
 HISTORY_FILE = "data/history.csv"
+FORECAST_FILE = "data/forecasts.csv"
 
 # Limits for the data checks
 MAX_SHARE = 150         # share of load can go above 100 % when Germany exports extra green power
@@ -101,29 +105,28 @@ def check_data(times, share, sources, now):
     return problems
 
 
-def save_history(times, share, sources, filename=HISTORY_FILE):
-    """Add hours that are not in the CSV yet. Old rows are never changed.
-    Returns how many rows were added."""
-    columns = ["time_utc", "renewable_share"] + list(sources)
+def utc_stamp(seconds):
+    """unix seconds -> "2026-12-05T13:00Z" """
+    return datetime.fromtimestamp(seconds, timezone.utc).strftime(TIME_FORMAT)
+
+
+def append_new_rows(filename, header, rows):
+    """Add rows whose time (first column) is newer than the last saved row.
+    Old rows are never changed. Returns how many rows were added."""
     last_saved = ""
     if os.path.exists(filename):
         with open(filename) as f:
-            rows = list(csv.reader(f))
-            if len(rows) > 1:
-                last_saved = rows[-1][0]
+            saved = list(csv.reader(f))
+            if len(saved) > 1:
+                last_saved = saved[-1][0]
 
-    new_rows = []
-    for i, t in enumerate(times):
-        stamp = datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
-        if stamp > last_saved:
-            new_rows.append([stamp, share[i]] + [sources[name][i] for name in sources])
-
+    new_rows = [row for row in rows if row[0] > last_saved]
     os.makedirs(os.path.dirname(filename), exist_ok=True)
     is_new_file = not os.path.exists(filename)
     with open(filename, "a", newline="") as f:
         writer = csv.writer(f)
         if is_new_file:
-            writer.writerow(columns)
+            writer.writerow(header)
         writer.writerows(new_rows)
     return len(new_rows)
 
@@ -160,7 +163,18 @@ def main():
     # 3) Future: renewable share forecast (usually covers the rest of today)
     forecast = get_json("/ren_share_forecast?country=de")
     f_times, f_share = hourly(forecast["unix_seconds"], forecast["ren_share"])
+
+    # 4) Archive: new measured hours, and the forecast for hours that have
+    #    not started yet (so I can later check how good it really was;
+    #    the first saved version of each hour stays)
     now = time.time()
+    added = append_new_rows(
+        HISTORY_FILE, ["time_utc", "renewable_share"] + list(sources),
+        [[utc_stamp(t), share[i]] + [sources[name][i] for name in sources]
+         for i, t in enumerate(hour_times)])
+    append_new_rows(FORECAST_FILE, ["time_utc", "forecast_share"],
+                    [[utc_stamp(t), s] for t, s in zip(f_times, f_share) if t > now])
+
     future = [(t, s) for t, s in zip(f_times, f_share) if t + 3600 > now]
     f_times = [t for t, s in future]
     f_share = [s for t, s in future]
@@ -173,6 +187,8 @@ def main():
         "history": {"time": hour_times, "share": share, "sources": sources},
         "forecast": {"time": f_times, "share": f_share},
         "greenest": {"start": best_start, "hours": 3, "share": best_avg},
+        # 5) Widget answers, computed with SQL from my own archive
+        "analysis": analyze(load(HISTORY_FILE, FORECAST_FILE)),
     }
 
     # Saved as JavaScript (not .json) so index.html also works when opened
@@ -180,7 +196,6 @@ def main():
     with open("site/data.js", "w") as f:
         f.write("const DATA = " + json.dumps(data) + ";\n")
 
-    added = save_history(hour_times, share, sources)
     print(f"Saved site/data.js: {len(hour_times)} hours of history, "
           f"{len(f_times)} forecast hours, latest {share[-1]}% renewable. "
           f"Added {added} new hours to {HISTORY_FILE}.")
