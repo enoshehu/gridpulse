@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- GridPulse tab icon: black G, green P set tight, on a white tile (readable on any tab bar) -->
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="#ffffff" stroke="#111111" stroke-width="3"/>
+  <text x="32" y="45" text-anchor="middle" font-family="Inter Tight, Inter, Arial, sans-serif" font-weight="800" font-size="36" letter-spacing="-3.5">
+    <tspan fill="#111111">G</tspan><tspan fill="#00804a">P</tspan>
+  </text>
+</svg>

@@ -7,6 +7,7 @@
   <title>How GridPulse works</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script>
     // Same theme as the main page (saved by app.js)
@@ -15,7 +16,7 @@
 </head>
 <body>
   <header>
-    <p class="logo"><a href="index.html"><span class="grid">Grid</span><span class="pulse">Pulse</span></a></p>
+    <p class="logo"><a href="index.html"><span class="word"><span class="grid">Grid</span><span class="pulse">Pulse</span></span></a></p>
     <nav><a href="index.html">← Back to the dashboard</a></nav>
   </header>
 
@@ -71,12 +72,14 @@
     <h3 id="mix">Where the power came from (the donut)</h3>
     <p>Average production per source over the last 24 hours, or over the chosen day, in gigawatts (GW). The centre shows total production and how much of it was green; the legend lists each source's share. Hover the line to see the mix of a single hour. Note that this is a share of <em>production</em>, while the ring shows the share of <em>use</em>, so the two numbers differ a little (Germany also imports and exports). Colours always mean the same thing in both themes:</p>
     <ul class="swatches">
-      <li><i style="background:var(--solar)"></i>Solar</li><li><i style="background:var(--hydro)"></i>Hydro</li>
-      <li><i style="background:var(--wind)"></i>Wind</li><li><i style="background:var(--biomass)"></i>Biomass</li>
-      <li><i style="background:var(--gas)"></i>Gas</li><li><i style="background:var(--other)"></i>Other</li>
-      <li><i style="background:var(--coal)"></i>Coal</li>
+      <li><i style="background:var(--solar)"></i><i class="emoji" aria-hidden="true">☀️</i>Solar</li><li><i style="background:var(--hydro)"></i><i class="emoji" aria-hidden="true">💧</i>Hydro</li>
+      <li><i style="background:var(--wind)"></i><i class="emoji" aria-hidden="true">💨</i>Wind</li><li><i style="background:var(--biomass)"></i><i class="emoji" aria-hidden="true">🌾</i>Biomass</li>
+      <li><i style="background:var(--gas)"></i><i class="emoji" aria-hidden="true">🔥</i>Gas</li><li><i style="background:var(--other)"></i><i class="emoji" aria-hidden="true">⚡&#xFE0F;</i>Other</li>
+      <li><i style="background:var(--coal)"></i><i class="emoji" aria-hidden="true">🪨</i>Coal</li>
     </ul>
     <p class="small">Green sources first, fossil last. "Other" is oil, waste, geothermal and the rest.</p>
+    <p>Each colour is close to what the source looks like in nature: sun gold, water blue, air grey, crop green, flame orange, lignite brown. Each source also has its own symbol, so the chart still reads without colour. The colours were picked by a small search that keeps every pair apart for people with red-green or blue-yellow colour blindness, with at least 3:1 contrast to the card (solar in the light theme is the one exception at 2:1, so it stays sunny; its ☀️ carries it).</p>
+    <p>The page background also turns greener the higher the renewable share of the hour on show, starting with the latest hour.</p>
 
     <h3 id="clock">When should I charge? (the green clock)</h3>
     <p>The average renewable share for each hour of the day, over the whole archive (up to 90 days back). The brightest bar is the hour that is greenest on average.</p>

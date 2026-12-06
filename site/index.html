@@ -7,22 +7,23 @@
   <title>GridPulse</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
     <div>
-      <p class="logo"><a href="#now"><span class="grid">Grid</span><span class="pulse">Pulse</span></a></p>
+      <p class="logo"><a href="#now"><span class="word"><span class="grid">Grid</span><span class="pulse">Pulse</span></span></a></p>
       <p class="tagline">Germany's grid has a pulse. GridPulse shows you when it beats green.</p>
     </div>
     <button id="theme-button" aria-label="Switch theme">Swiss</button>
   </header>
 
   <nav class="tabs">
-    <a href="#now" data-tab="now">Dashboard</a>
-    <a href="#findings" data-tab="findings">What the data says</a>
-    <a href="#forecast" data-tab="forecast">Forecast</a>
-    <a href="about.html">How it works</a>
+    <a href="#now" data-tab="now"><i class="emoji" aria-hidden="true">📊</i>Dashboard</a>
+    <a href="#findings" data-tab="findings"><i class="emoji" aria-hidden="true">🔍</i>What the data says</a>
+    <a href="#forecast" data-tab="forecast"><i class="emoji" aria-hidden="true">🔮</i>Forecast</a>
+    <a href="about.html"><i class="emoji" aria-hidden="true">⚙️</i>How it works</a>
   </nav>
 
   <main>
@@ -49,12 +50,12 @@
           <p class="label">Calendar: every hour of the last 90 days. Click any hour to see it on the dashboard. Scroll or drag the bar to go further back.<a class="info" href="about.html#calendar" title="How this works">i</a></p>
           <div id="calendar" class="chart"></div>
         </div>
-        <div class="card a-green">
+        <div class="card a-green tilt">
           <p class="label"><span id="green-label"></span><a class="info" href="about.html#greenest" title="How this works">i</a></p>
           <p class="big green" id="green-time"></p>
           <p class="small" id="green-text"></p>
         </div>
-        <div class="card a-compare">
+        <div class="card a-compare tilt">
           <p class="label"><span id="compare-label"></span><a class="info" href="about.html#compare" title="How this works">i</a></p>
           <p class="big" id="compare"></p>
           <p class="small" id="compare-text"></p>
@@ -67,14 +68,14 @@
       <h2>What the data says</h2>
       <p class="small" id="since"></p>
       <div class="tiles">
-        <div class="card"><p class="label">Record hour<a class="info" href="about.html#records" title="How this works">i</a></p><p class="big" id="record"></p><p class="small" id="record-text"></p></div>
-        <div class="card"><p class="label">Greenest and greyest day<a class="info" href="about.html#records" title="How this works">i</a></p><p class="big" id="days"></p><p class="small" id="days-text"></p></div>
-        <div class="card"><p class="label">Hours over 100 %<a class="info" href="about.html#over-100" title="How this works">i</a></p><p class="big" id="over-100"></p><p class="small" id="over-100-text"></p></div>
-        <div class="card"><p class="label">Longest green streak<a class="info" href="about.html#streak" title="How this works">i</a></p><p class="big" id="streak"></p><p class="small" id="streak-text"></p></div>
-        <div class="card"><p class="label">Dunkelflaute<a class="info" href="about.html#dark" title="How this works">i</a></p><p class="big" id="dark"></p><p class="small" id="dark-text"></p></div>
-        <div class="card"><p class="label">Wind or sun?<a class="info" href="about.html#wind-sun" title="How this works">i</a></p><p class="big" id="wind-sun"></p><p class="small" id="wind-sun-text"></p></div>
-        <div class="card"><p class="label">Weekend vs weekday<a class="info" href="about.html#weekend" title="How this works">i</a></p><p class="big" id="weekend"></p><p class="small" id="weekend-text"></p></div>
-        <div class="card"><p class="label">This week vs last week<a class="info" href="about.html#week" title="How this works">i</a></p><p class="big" id="week"></p><p class="small" id="week-text"></p></div>
+        <div class="card tilt"><p class="label"><i class="emoji" aria-hidden="true">🏆</i>Record hour<a class="info" href="about.html#records" title="How this works">i</a></p><p class="big" id="record"></p><p class="small" id="record-text"></p></div>
+        <div class="card tilt"><p class="label"><i class="emoji" aria-hidden="true">📅</i>Greenest and greyest day<a class="info" href="about.html#records" title="How this works">i</a></p><p class="big" id="days"></p><p class="small" id="days-text"></p></div>
+        <div class="card tilt"><p class="label"><i class="emoji" aria-hidden="true">🔋</i>Hours over 100 %<a class="info" href="about.html#over-100" title="How this works">i</a></p><p class="big" id="over-100"></p><p class="small" id="over-100-text"></p></div>
+        <div class="card tilt"><p class="label"><i class="emoji" aria-hidden="true">🔗</i>Longest green streak<a class="info" href="about.html#streak" title="How this works">i</a></p><p class="big" id="streak"></p><p class="small" id="streak-text"></p></div>
+        <div class="card tilt"><p class="label"><i class="emoji" aria-hidden="true">🌑</i>Dunkelflaute<a class="info" href="about.html#dark" title="How this works">i</a></p><p class="big" id="dark"></p><p class="small" id="dark-text"></p></div>
+        <div class="card tilt"><p class="label">Wind or sun?<a class="info" href="about.html#wind-sun" title="How this works">i</a></p><p class="big" id="wind-sun"></p><p class="small" id="wind-sun-text"></p></div>
+        <div class="card tilt"><p class="label"><i class="emoji" aria-hidden="true">🛋️</i>Weekend vs weekday<a class="info" href="about.html#weekend" title="How this works">i</a></p><p class="big" id="weekend"></p><p class="small" id="weekend-text"></p></div>
+        <div class="card tilt"><p class="label"><i class="emoji" aria-hidden="true" id="week-emoji">📈</i>This week vs last week<a class="info" href="about.html#week" title="How this works">i</a></p><p class="big" id="week"></p><p class="small" id="week-text"></p></div>
       </div>
       <div class="two">
         <div class="card">
