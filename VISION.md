@@ -123,6 +123,7 @@ The goal is more *depth*, not more features. Each idea builds on what exists.
 | 2026-12-05 | Energy-source colours stay the same meaning in both themes | Coal is always red, wind always blue; checked for contrast on both backgrounds |
 | 2026-12-05 | One "How it works" page (about.html), linked from an ⓘ on every widget | One place to maintain; each ⓘ jumps straight to its own section |
 | 2026-12-05 | Logo on the dark theme: thin white outline around "Grid", no plate | Keeps black "Grid" readable without changing the logo |
+| 2026-12-06 | Dark theme: the same white outline around "Pulse" too | Owner's decision: both halves of the wordmark look the same on the dark theme |
 | 2026-12-05 | Widget texts change with the result (e.g. weekend greener or not) | Every answer must stay true as the data changes |
 | 2026-12-05 | Dashboard can show any hour of the last 90 days, chosen in a clickable calendar | Users can explore the past with the same widgets; "now" stays the default |
 | 2026-12-05 | Fetch 90 days and backfill the archive once from the same API | 90 days to explore; same source, same checks, saved rows never change |
